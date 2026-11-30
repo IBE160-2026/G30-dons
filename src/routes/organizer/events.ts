@@ -8,7 +8,7 @@ import { formatDateTimeNb, formatDayNb } from '../../domain/dates.ts';
 import { DomainError, type ErrorCode, errorText } from '../../domain/errors.ts';
 import { byDay, weekGroups } from '../../domain/overviewText.ts';
 import { MAX_TITLE_LENGTH } from '../../domain/plan.ts';
-import { createEvent, getEvent, listEvents } from '../../services/events.ts';
+import { type CreatedEvent, createEvent, getEvent, listEvents } from '../../services/events.ts';
 import {
   addHelperToEvent,
   displayName,
@@ -22,6 +22,7 @@ import { addTask, apply, deleteTask, getTask, listForEvent, updateTask } from '.
 import type { Templates } from '../../templates/index.ts';
 import { organizerOf, requireLogin, setFlash } from '../middleware.ts';
 import { absoluteUrl, paths } from '../paths.ts';
+import { createOnce, isCreateToken, newCreateToken } from './createOnce.ts';
 import { attentionText, daysToEventText, newRepliesText } from './summaryText.ts';
 
 // FR-3, FR-4, FR-7: create events from templates and edit their tasks.
@@ -169,6 +170,7 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
   router.use(paths.events(), requireLogin(db));
 
   const templateOptions = [...templates.values()].map((t) => ({ key: t.key, name: t.name }));
+  const createEventOnce = createOnce<CreatedEvent>(clock);
 
   async function renderEvent(res: Response, eventId: number, state: TaskFormState = {}, status = 200) {
     const organizer = organizerOf(res);
@@ -308,23 +310,32 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
       values: {},
       errors: {},
       today: clock.today(),
+      createToken: newCreateToken(),
     });
   });
 
   router.post(paths.events(), async (req, res) => {
     const values: Record<string, string> = {};
     for (const key of Object.keys(eventSchema.shape)) values[key] = text(req.body?.[key]);
+    // D1: a form shown again with an error keeps its token, so the corrected form is still one submit.
+    const token: unknown = req.body?.createToken;
     const rerender = (errors: Errors) =>
-      res.status(422).render('event-new', { templates: templateOptions, values, errors, today: clock.today() });
+      res.status(422).render('event-new', {
+        templates: templateOptions,
+        values,
+        errors,
+        today: clock.today(),
+        createToken: isCreateToken(token) ? token : newCreateToken(),
+      });
 
     const parsed = eventSchema.safeParse(values);
     if (!parsed.success) return rerender(fieldErrors(parsed.error));
+    const organizerId = organizerOf(res).id;
     try {
       // No AI provider until Story 2.2, and the Simulate AI failure toggle comes with Story 4.2.
-      const { eventId, notice } = await createEvent(db, clock, templates, organizerOf(res).id, parsed.data, {
-        testMode: config.testMode,
-        forceFailure: false,
-      });
+      const { eventId, notice } = await createEventOnce(organizerId, token, () =>
+        createEvent(db, clock, templates, organizerId, parsed.data, { testMode: config.testMode, forceFailure: false }),
+      );
       setFlash(req, ['Arrangementet er opprettet.', notice].filter(Boolean).join('\n'));
       res.redirect(paths.event(eventId));
     } catch (err) {

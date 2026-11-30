@@ -1,7 +1,8 @@
 <%- include('partials/top', { title: 'Nytt arrangement' }) %>
 <section class="card form-card">
   <h1>Nytt arrangement</h1>
-  <form method="post" action="<%= paths.events() %>" novalidate>
+  <form method="post" action="<%= paths.events() %>" novalidate data-submit-once>
+    <input type="hidden" name="createToken" value="<%= createToken %>">
     <fieldset>
       <legend>Mal</legend>
       <% for (const t of templates) { %>
@@ -47,4 +48,5 @@
   </form>
   <p><a href="<%= paths.overview() %>">Avbryt</a></p>
 </section>
+<script src="/submit-once.js" defer></script>
 <%- include('partials/bottom') %>
