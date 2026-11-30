@@ -182,7 +182,7 @@ describe('the waiting state in the browser', () => {
 
   it('disables the button and shows «Lager utkast …» in a classic strict-mode script', () => {
     const script = readFileSync('public/submit-once.js', 'utf8');
-    expect(script).toMatch(/^'use strict';/);
+    expect(script).toMatch(/^\s*'use strict';$/m);
     expect(script).toContain('Lager utkast …');
     expect(script).toContain('disabled');
     expect(script).not.toMatch(/^\s*(import|export)\s/m);
