@@ -1,0 +1,190 @@
+import { mkdirSync, readFileSync } from 'node:fs';
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as ai from '../src/ai/index.ts';
+import { events } from '../src/db/schema.ts';
+import { TEST_DB_DIR } from './dbDir.ts';
+import { setupTestApp, type TestContext } from './helpers.ts';
+
+// Story 5.1, D1 and AC 6: a one-time token on «Nytt arrangement» stops a double submit
+// from creating two events and calling the AI twice.
+
+vi.mock('../src/ai/index.ts', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../src/ai/index.ts')>();
+  return {
+    ...original,
+    // The real (mock-provider) plan, but slow enough that two requests overlap while drafting.
+    draftPlan: vi.fn(async (...args: Parameters<typeof original.draftPlan>) => {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      return original.draftPlan(...args);
+    }),
+  };
+});
+
+const draftPlan = vi.mocked(ai.draftPlan);
+let ctx: TestContext;
+
+beforeEach(async () => {
+  mkdirSync(TEST_DB_DIR, { recursive: true });
+  ctx = await setupTestApp();
+  draftPlan.mockClear();
+});
+
+afterEach(() => {
+  ctx.close();
+});
+
+async function loggedIn(email = 'kari@example.no') {
+  const agent = request.agent(ctx.app);
+  await agent.post('/registrer').type('form').send({ name: 'Kari', email, password: 'hemmelig123' });
+  return agent;
+}
+
+type Agent = Awaited<ReturnType<typeof loggedIn>>;
+
+const TOKEN_FIELD = /<input type="hidden" name="createToken" value="([^"]+)">/;
+
+/** Opens «Nytt arrangement» and returns the one-time token in the form. */
+async function formToken(agent: Agent) {
+  const page = await agent.get('/events/new');
+  expect(page.status).toBe(200);
+  const token = TOKEN_FIELD.exec(page.text)?.[1];
+  expect(token, 'the form has a hidden createToken field').toBeDefined();
+  return token!;
+}
+
+const wedding = { templateKey: 'wedding', eventDate: '2027-06-12', name: 'Bryllupet' };
+
+const submit = (agent: Agent, fields: Record<string, string>) => agent.post('/events').type('form').send(fields);
+
+const eventCount = async () => (await ctx.db.select().from(events)).length;
+
+describe('the one-time token in the form', () => {
+  it('puts a fresh random token in a hidden field each time the form is opened', async () => {
+    const agent = await loggedIn();
+    const first = await formToken(agent);
+    const second = await formToken(agent);
+    expect(first).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+    expect(second).not.toBe(first);
+  });
+
+  it('keeps a token in the form when it is shown again with an error', async () => {
+    const agent = await loggedIn();
+    const token = await formToken(agent);
+    const res = await submit(agent, { ...wedding, eventDate: '', createToken: token });
+    expect(res.status).toBe(422);
+    expect(res.text).toMatch(TOKEN_FIELD);
+  });
+});
+
+describe('double submit with the same token', () => {
+  it('creates one event and calls the AI once when two requests overlap, and both go to that event', async () => {
+    const agent = await loggedIn();
+    const token = await formToken(agent);
+
+    const [a, b] = await Promise.all([
+      submit(agent, { ...wedding, createToken: token }),
+      submit(agent, { ...wedding, createToken: token }),
+    ]);
+
+    expect(a.status).toBe(302);
+    expect(b.status).toBe(302);
+    expect(a.headers.location).toMatch(/^\/events\/\d+$/);
+    expect(b.headers.location).toBe(a.headers.location);
+    expect(await eventCount()).toBe(1);
+    expect(draftPlan).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a repeat after the first has finished to the same event, without a new AI call', async () => {
+    const agent = await loggedIn();
+    const token = await formToken(agent);
+
+    const first = await submit(agent, { ...wedding, createToken: token });
+    const again = await submit(agent, { ...wedding, createToken: token });
+
+    expect(again.status).toBe(302);
+    expect(again.headers.location).toBe(first.headers.location);
+    expect(await eventCount()).toBe(1);
+    expect(draftPlan).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not use up the token when the form had an error, so the corrected form creates the event', async () => {
+    const agent = await loggedIn();
+    const token = await formToken(agent);
+
+    const invalid = await submit(agent, { ...wedding, eventDate: '2020-01-01', createToken: token });
+    expect(invalid.status).toBe(422);
+    const corrected = await submit(agent, { ...wedding, createToken: token });
+
+    expect(corrected.status).toBe(302);
+    expect(corrected.headers.location).toMatch(/^\/events\/\d+$/);
+    expect(await eventCount()).toBe(1);
+  });
+});
+
+describe('requests the token does not join', () => {
+  it('creates the event as before when the request has no token', async () => {
+    const agent = await loggedIn();
+    const first = await submit(agent, wedding);
+    const second = await submit(agent, wedding);
+
+    expect(first.status).toBe(302);
+    expect(second.status).toBe(302);
+    expect(second.headers.location).not.toBe(first.headers.location);
+    expect(await eventCount()).toBe(2);
+  });
+
+  it('creates one event per token for two forms opened separately', async () => {
+    const agent = await loggedIn();
+    const [tokenA, tokenB] = [await formToken(agent), await formToken(agent)];
+
+    const [a, b] = await Promise.all([
+      submit(agent, { ...wedding, createToken: tokenA }),
+      submit(agent, { ...wedding, createToken: tokenB }),
+    ]);
+
+    expect(b.headers.location).not.toBe(a.headers.location);
+    expect(await eventCount()).toBe(2);
+    expect(draftPlan).toHaveBeenCalledTimes(2);
+  });
+
+  it("never sends another organizer to Kari's event, even with Kari's token", async () => {
+    const kari = await loggedIn('kari@example.no');
+    const ola = await loggedIn('ola@example.no');
+    const token = await formToken(kari);
+
+    const karis = await submit(kari, { ...wedding, createToken: token });
+    const olas = await submit(ola, { ...wedding, createToken: token });
+
+    expect(olas.status).toBe(302);
+    expect(olas.headers.location).not.toBe(karis.headers.location);
+    expect(await eventCount()).toBe(2);
+  });
+
+  it('handles a malformed token as no token instead of failing', async () => {
+    const agent = await loggedIn();
+    const res = await submit(agent, { ...wedding, createToken: 'x'.repeat(5000) });
+    expect(res.status).toBe(302);
+    expect(await eventCount()).toBe(1);
+  });
+});
+
+describe('the waiting state in the browser', () => {
+  it('loads submit-once.js as an external script on «Nytt arrangement»', async () => {
+    const agent = await loggedIn();
+    const page = await agent.get('/events/new');
+    expect(page.text).toContain('<script src="/submit-once.js" defer></script>');
+
+    const script = await agent.get('/submit-once.js');
+    expect(script.status).toBe(200);
+    expect(script.headers['content-type']).toMatch(/javascript/);
+  });
+
+  it('disables the button and shows «Lager utkast …» in a classic strict-mode script', () => {
+    const script = readFileSync('public/submit-once.js', 'utf8');
+    expect(script).toMatch(/^\s*'use strict';$/m);
+    expect(script).toContain('Lager utkast …');
+    expect(script).toContain('disabled');
+    expect(script).not.toMatch(/^\s*(import|export)\s/m);
+  });
+});

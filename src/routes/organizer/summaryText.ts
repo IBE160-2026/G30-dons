@@ -11,18 +11,10 @@ export function attentionText(summary: EventSummary<StatusTask>): string {
   return parts.join(' · ');
 }
 
-/** The overview line for an event: over, on track, or what needs attention. */
+/** The pill on an upcoming event's card: on track, or what needs attention. A past event has no pill (D4). */
 export function overviewStatusText(summary: EventSummary<StatusTask>): string {
-  if (summary.past) return 'Arrangementet er over';
   if (summary.onTrack) return 'I rute';
   return attentionText(summary);
-}
-
-/** The To do panel line: "N haster · M trenger hjelper", or "Ingenting haster". */
-export function todoText(summary: EventSummary<StatusTask>): string {
-  if (summary.past) return 'Arrangementet er over';
-  if (summary.onTrack) return 'Ingenting haster';
-  return `${summary.urgent.length} haster · ${summary.needsHelper.length} trenger hjelper`;
 }
 
 const days = (n: number) => (n === 1 ? '1 dag' : `${n} dager`);
