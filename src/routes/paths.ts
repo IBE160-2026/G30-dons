@@ -1,5 +1,8 @@
 // AD-1: every URL in the app is built here. Absolute links use the configured APP_BASE_URL.
 
+/** The cards on the event view that a task button returns to (the form's hidden «fra» field). */
+export type EventCard = 'trenger' | 'oppgaver';
+
 export const paths = {
   health: () => '/health',
   overview: () => '/',
@@ -11,6 +14,9 @@ export const paths = {
   event: (eventId: number | string) => `/events/${eventId}`,
   /** AD-15: the event view with the Messages panel open; loading it marks the listed replies seen. */
   eventMessages: (eventId: number | string) => `/events/${eventId}?panel=messages`,
+  /** The event view at the card a button was in: «Trenger deg nå» (top of the main column) or «Alle oppgaver». */
+  eventCard: (eventId: number | string, card: EventCard) =>
+    `/events/${eventId}#${card === 'trenger' ? 'trenger-deg' : 'tasks-card'}`,
   tasks: (eventId: number | string) => `/events/${eventId}/tasks`,
   task: (eventId: number | string, taskId: number | string) => `/events/${eventId}/tasks/${taskId}`,
   deleteTask: (eventId: number | string, taskId: number | string) => `/events/${eventId}/tasks/${taskId}/delete`,

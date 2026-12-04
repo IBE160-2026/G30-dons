@@ -146,6 +146,11 @@ function fieldOf(err: unknown): string | undefined {
 
 const text = (v: unknown) => (typeof v === 'string' ? v : '');
 
+/** After a task button: back to the card the form was in, so the page does not jump to the top. */
+function backToCard(eventId: number, from: unknown): string {
+  return from === 'trenger' || from === 'oppgaver' ? paths.eventCard(eventId, from) : paths.event(eventId);
+}
+
 /** Parses a route id; an id that is not a positive integer is simply not found. */
 function idParam(req: Request, name: string): number {
   const parsed = idSchema.safeParse(req.params[name]);
@@ -228,7 +233,6 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
     });
     const needsYou = [...summary.needsHelper, ...summary.urgent].map((t) => ({
       ...row(t),
-      delegate: needsHelperIds.has(t.id),
       message: t.status === 'declined' || t.status === 'cant_do' ? (recent.lastBodyByTask.get(t.id) ?? null) : null,
       error: needsAssignError && assignError?.taskId === t.id ? CHOOSE_HELPER : null,
     }));
@@ -453,7 +457,7 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
       if (!(err instanceof DomainError) || err.code === 'not_found') throw err;
       setFlash(req, err.message);
     }
-    res.redirect(paths.event(eventId));
+    res.redirect(backToCard(eventId, req.body?.fra));
   });
 
   // FR-16: the organizer marks a task Done herself, from any status. No message is written.
@@ -463,7 +467,7 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
     const task = await getTask(db, organizerId, eventId, idParam(req, 'taskId'));
     const result = await apply(db, { kind: 'organizer', organizerId }, task.id, { action: 'markDone' }, clock.now());
     setFlash(req, result === 'noop' ? 'Oppgaven er allerede ferdig.' : 'Oppgaven er markert som ferdig.');
-    res.redirect(paths.event(eventId));
+    res.redirect(backToCard(eventId, req.body?.fra));
   });
 
   return router;

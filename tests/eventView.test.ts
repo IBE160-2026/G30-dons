@@ -152,19 +152,86 @@ describe('«Trenger deg nå»', () => {
       expect(needs).not.toContain(title);
     expect(needs).toContain('Jeg er bortreist den helgen');
 
-    // Delegation rows: a helper select with «Gi oppgaven», and a quiet «Marker som ferdig».
-    for (const title of ['Lage gjesteliste', 'Leie lokale']) {
+    // Every row, the urgent one too (issue from the manual test 2 Dec), has a helper select with
+    // «Gi oppgaven» and «Marker som ferdig».
+    for (const title of ['Lage gjesteliste', 'Leie lokale', 'Bestille kake']) {
       const id = ids[title]!;
       expect(needs).toContain(`<select id="needs-assign-${id}" name="helperId"`);
       expect(needs).toContain(`action="/events/${eventId}/tasks/${id}/assign"`);
       expect(needs).toContain(`action="/events/${eventId}/tasks/${id}/done"`);
     }
     expect(needs).toContain('Gi oppgaven');
-    // The urgent row has «Marker som ferdig» and no select.
-    const kake = ids['Bestille kake']!;
-    expect(needs).toContain(`action="/events/${eventId}/tasks/${kake}/done"`);
-    expect(needs).not.toContain(`id="needs-assign-${kake}"`);
     expect(html).not.toMatch(/<script(?![^>]*src=)/i);
+  });
+
+  it('gives an urgent task to another helper from its row: Open with Kim, out of «Trenger deg nå»', async () => {
+    const { kari, eventId, kim, ids } = await wedding();
+    const kake = ids['Bestille kake']!;
+    const res = await kari
+      .post(`/events/${eventId}/tasks/${kake}/assign`)
+      .type('form')
+      .send({ helperId: String(kim.id), fra: 'trenger' });
+    expect(res.status).toBe(302);
+    expect(await taskById(kake)).toMatchObject({ status: 'open', helperId: kim.id, assignedAt: FIXED_NOW });
+
+    // Given today, Kim has until tomorrow to answer (FR-21): Fremdrift shows it as waiting for Kim.
+    const html = (await kari.get(`/events/${eventId}`)).text;
+    expect(card(html, 'needs-you')).not.toContain('Bestille kake');
+    const nextWeek = card(html, 'progress').slice(card(html, 'progress').indexOf('Neste uke'));
+    expectOrder(nextWeek, ['mandag 2. november', 'Bestille kake', 'Venter på svar · Kim']);
+  });
+
+  it('a declined task given to Kim today leaves «Trenger deg nå», even with its deadline close', async () => {
+    const { kari, eventId, ola, kim } = await wedding();
+    const { Pynte: pynte } = await setTasks(eventId, [
+      { title: 'Pynte', status: 'declined', deadline: '2026-11-02', helperId: ola.id },
+    ]);
+    await kari
+      .post(`/events/${eventId}/tasks/${pynte}/assign`)
+      .type('form')
+      .send({ helperId: String(kim.id), fra: 'trenger' });
+    const html = (await kari.get(`/events/${eventId}`)).text;
+    expect(html).not.toContain('aria-labelledby="needs-you-title"');
+    expect(card(html, 'progress')).toContain('Venter på svar · Kim');
+  });
+});
+
+describe('back to the same place after a button (issue from the manual test 2 Dec)', () => {
+  it('«Marker som ferdig» and «Gi oppgaven» in «Trenger deg nå» return to the top of the cards', async () => {
+    const { kari, eventId, kim, ids } = await wedding();
+    const needs = card((await kari.get(`/events/${eventId}`)).text, 'needs-you');
+    expect(needs.match(/<input type="hidden" name="fra" value="trenger">/g)).toHaveLength(6);
+
+    const done = await kari
+      .post(`/events/${eventId}/tasks/${ids['Bestille kake']}/done`)
+      .type('form')
+      .send({ fra: 'trenger' });
+    expect(done.headers.location).toBe(`/events/${eventId}#trenger-deg`);
+    const assign = await kari
+      .post(`/events/${eventId}/tasks/${ids['Lage gjesteliste']}/assign`)
+      .type('form')
+      .send({ helperId: String(kim.id), fra: 'trenger' });
+    expect(assign.headers.location).toBe(`/events/${eventId}#trenger-deg`);
+    // The anchor is there even when «Trenger deg nå» is gone: it is the column Fremdrift starts.
+    const html = (await kari.get(`/events/${eventId}`)).text;
+    expect(html).toContain('<div class="event-main" id="trenger-deg">');
+  });
+
+  it('the edit box returns to «Alle oppgaver», and a form without «fra» to the top as before', async () => {
+    const { kari, eventId, kim, ids } = await wedding();
+    const id = ids['Sende invitasjoner']!;
+    const box = row((await kari.get(`/events/${eventId}?endre=${id}`)).text, id);
+    expect(box.match(/<input type="hidden" name="fra" value="oppgaver">/g)).toHaveLength(2);
+
+    const assign = await kari
+      .post(`/events/${eventId}/tasks/${id}/assign`)
+      .type('form')
+      .send({ helperId: String(kim.id), fra: 'oppgaver' });
+    expect(assign.headers.location).toBe(`/events/${eventId}#tasks-card`);
+    const done = await kari.post(`/events/${eventId}/tasks/${id}/done`).type('form').send({ fra: 'oppgaver' });
+    expect(done.headers.location).toBe(`/events/${eventId}#tasks-card`);
+    const plain = await kari.post(`/events/${eventId}/tasks/${ids['Bestille blomster']}/done`);
+    expect(plain.headers.location).toBe(`/events/${eventId}`);
   });
 
   it('is hidden when nothing needs Kari, and Fremdrift says so instead', async () => {

@@ -23,7 +23,7 @@
 </div>
 
 <div class="event-layout">
-  <div class="event-main">
+  <div class="event-main" id="trenger-deg">
     <% if (needsYou.length > 0) { %>
       <section class="card card-action" aria-labelledby="needs-you-title">
         <div class="card-head">
@@ -40,24 +40,23 @@
               </p>
               <% if (t.message) { %><p class="needs-message">«<%= t.message %>»</p><% } %>
               <div class="row-actions">
-                <% if (t.delegate) { %>
-                  <% if (helperOptions.length === 0) { %>
-                    <p class="row-meta">Legg til en hjelper først</p>
-                  <% } else { %>
-                    <form method="post" action="<%= paths.assignTask(event.id, t.id) %>" class="assign-form">
-                      <input type="hidden" name="fra" value="trenger">
-                      <label class="visually-hidden" for="needs-assign-<%= t.id %>">Hjelper for <%= t.title %></label>
-                      <select id="needs-assign-<%= t.id %>" name="helperId"<%- errorAttrs(`needs-assign-${t.id}`, t.error, true) %>>
-                        <option value="" selected disabled>Velg hjelper</option>
-                        <% for (const h of helperOptions) { %><option value="<%= h.id %>"><%= h.name %></option><% } %>
-                      </select>
-                      <button type="submit" class="small">Gi oppgaven</button>
-                    </form>
-                    <% if (t.error) { %><p class="field-error" id="needs-assign-<%= t.id %>-error"><%= t.error %></p><% } %>
-                  <% } %>
+                <% if (helperOptions.length === 0) { %>
+                  <p class="row-meta">Legg til en hjelper først</p>
+                <% } else { %>
+                  <form method="post" action="<%= paths.assignTask(event.id, t.id) %>" class="assign-form">
+                    <input type="hidden" name="fra" value="trenger">
+                    <label class="visually-hidden" for="needs-assign-<%= t.id %>">Hjelper for <%= t.title %></label>
+                    <select id="needs-assign-<%= t.id %>" name="helperId"<%- errorAttrs(`needs-assign-${t.id}`, t.error, true) %>>
+                      <option value="" selected disabled>Velg hjelper</option>
+                      <% for (const h of helperOptions) { %><option value="<%= h.id %>"><%= h.name %></option><% } %>
+                    </select>
+                    <button type="submit" class="small">Gi oppgaven</button>
+                  </form>
+                  <% if (t.error) { %><p class="field-error" id="needs-assign-<%= t.id %>-error"><%= t.error %></p><% } %>
                 <% } %>
                 <form method="post" action="<%= paths.markDone(event.id, t.id) %>" class="inline">
-                  <button type="submit" class="<%= t.delegate ? 'button-quiet' : 'button-secondary small' %>">Marker som ferdig</button>
+                  <input type="hidden" name="fra" value="trenger">
+                  <button type="submit" class="button-quiet">Marker som ferdig</button>
                 </form>
               </div>
             </li>
@@ -205,6 +204,7 @@
                       <button type="submit" class="small">Lagre</button>
                     </form>
                     <form method="post" action="<%= paths.assignTask(event.id, t.id) %>" class="stacked-form">
+                      <input type="hidden" name="fra" value="oppgaver">
                       <label for="assign-<%= t.id %>">Hjelper</label>
                       <% if (helperOptions.length === 0) { %>
                         <p class="row-meta">Legg til en hjelper først</p>
@@ -222,6 +222,7 @@
                     <div class="row-actions">
                       <% if (!t.done) { %>
                         <form method="post" action="<%= paths.markDone(event.id, t.id) %>" class="inline">
+                          <input type="hidden" name="fra" value="oppgaver">
                           <button type="submit" class="button-secondary small">Marker som ferdig</button>
                         </form>
                       <% } %>
