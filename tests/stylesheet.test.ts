@@ -78,6 +78,16 @@ describe('the Porselen stylesheet on every page', () => {
     expect(undefinedRefs).toEqual([]);
   });
 
+  it('keeps the focus ring on framed cards, whose frame is also an outline', () => {
+    // The overview's event cards are links with .card-framed; a later outline would hide the ring.
+    const frame = css.indexOf('.card-framed {');
+    const focused = /\.card-framed:focus-visible\s*\{([^}]*)\}/.exec(css);
+    expect(frame).toBeGreaterThan(-1);
+    expect(focused?.index ?? -1).toBeGreaterThan(frame);
+    expect(focused?.[1]).toContain('outline: var(--focus-ring-width) solid var(--focus-ring-color);');
+    expect(focused?.[1]).toContain('outline-offset: var(--focus-ring-offset);');
+  });
+
   it('links the stylesheet from both page shells', () => {
     for (const shell of ['partials/top.ejs', 'partials/helper-top.ejs']) {
       expect(views.find((v) => v.name === shell)?.source, shell).toContain(

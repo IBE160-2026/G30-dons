@@ -255,6 +255,11 @@ a {
   outline: var(--border-width) solid var(--color-line);
   outline-offset: calc(-1 * var(--card-frame-inset));
 }
+/* The frame is an outline too, so a focused framed card (the overview's event links) needs the ring back. */
+.card-framed:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
 .card-framed::after {
   content: "❧" / "";
   position: absolute;
