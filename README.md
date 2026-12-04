@@ -6,6 +6,14 @@ MasterPlan hjelper én arrangør med å planlegge store private arrangementer (b
 
 Repoet inneholder applikasjonen og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
 
+| Oversikten (Kari) | Hjelpersiden på mobil (Ola) |
+|---|---|
+| ![Oversikten med hilsen og ett kort per arrangement](docs/skjermbilder/oversikt.png) | ![Hjelpersiden på 360 px med banner, «Svar ønskes» og store knapper](docs/skjermbilder/hjelperside-mobil.png) |
+
+![Arrangementssiden for Bryllupet med «Trenger deg nå», Hjelpere og Meldinger](docs/skjermbilder/arrangement.png)
+
+Skjermbildene er tatt med testdataene etter UX-designet «Porselen» (Story 5.1).
+
 ## Medlemmer
 
 - Fride Dons
@@ -103,20 +111,22 @@ Lenkene er de samme etter hver seed. Hva testdataene inneholder, og hvilke tall 
 
 Tallene under stemmer på dagen testdataene lages, og før du har endret noe. En ny `docker run --rm` eller `npm run seed` gir dem igjen.
 
-1. Logg inn som Kari. Oversikten viser «2 haster · 4 trenger hjelper» for Bryllupet og «I rute» for Utdrikningslaget.
-2. Åpne Bryllupet. Se panelene Ferdig («15 av 23 ferdig»), Å gjøre, Tidslinje og Meldinger («2 nye svar»).
-3. Åpne Meldinger. Svarene listes, de nye er merket «Ny», og etterpå er antallet nye svar 0.
-4. Åpne Olas lenke i et privat vindu. Han har «Lage bordkort» som Åpen. Svar **Ja** med en melding.
-5. Last oversikten og Bryllupet på nytt hos Kari. «Lage bordkort» trenger ikke lenger hjelper, og svaret er et nytt svar.
-6. Åpne Siris lenke. «Bestille kake» viser «Endret etter at du svarte», fordi Kari har flyttet fristen. Velg **Ferdig**.
-7. Tildel «Hente antrekk» til en hjelper, og kopier hjelperens lenke med **Kopier lenke**.
-8. Tildel «Kjøpe pynt» (avslått av Kim) på nytt til Ola. Kims side viser den ikke lenger.
-9. Legg til, endre og slett en oppgave. Merk en oppgave som ferdig selv.
-10. Opprett et nytt arrangement fra malen Bryllup eller Utdrikningslag, og se at det får sin egen fane.
-11. Legg til én hjelper til i Bryllupet (det har fire). Ved fem hjelpere forsvinner skjemaet, fordi et arrangement kan ha maks fem.
-12. Åpne **Testinnboks** og klikk **Send påminnelser nå**. Gjør steg 12–14 først, eller etter en ny seed: steg 6 gjør «Bestille kake» ferdig, og da blir det én påminnelse mindre. Med nye testdata sier meldingen «12 påminnelser er sendt.»: 2 for Bryllupet og 10 for Utdrikningslaget (se [docs/fixtures.md](docs/fixtures.md)). Hver påminnelse gjelder én oppgave og har en lenke.
-13. Klikk **Send påminnelser nå** igjen. Meldingen sier «Ingen påminnelser har forfalt.», fordi hvert ja gir høyst én påminnelse.
-14. Åpne lenken i Olas påminnelse om «Planlegge bordplassering». Siden «Oppgaver du har sagt ja til» viser bare oppgavene han har sagt ja til. Velg **Ferdig**. Du kommer til hele hjelpersiden, og oppgaven står som Ferdig.
+1. Logg inn som Kari. Oversikten hilser deg med navn og viser ett kort per arrangement: Bryllupet med «2 haster · 4 trenger hjelper», «2 nye svar» og «15 av 23 ferdig», og Utdrikningslaget med «I rute», «1 nytt svar» og «6 av 16 ferdig».
+2. Åpne Bryllupet. «Trenger deg nå» viser de seks oppgavene som trenger deg: fire som trenger hjelper og to som haster. Til høyre står kortene **Hjelpere** og **Meldinger**, og under står **Fremdrift** med fristene gruppert per uke og **Alle oppgaver**.
+3. Klikk **Vis alle svar** under Meldinger. Svarene listes, de nye er merket «Ny», og når du går tilbake, er antallet nye svar 0. Forhåndsvisningen i kortet merker ingenting som lest.
+4. Åpne Olas lenke i et privat vindu. Banneret sier «1 oppgave venter på svaret ditt», og «Lage bordkort» er merket «Svar ønskes». Klikk **Ja, jeg tar den**, gjerne med en melding.
+5. Last Bryllupet på nytt hos Kari. «Lage bordkort» er ikke lenger i «Trenger deg nå», og svaret er et nytt svar i Meldinger.
+6. Åpne Siris lenke. «Bestille kake» viser «Endret etter at du svarte», fordi Kari har flyttet fristen. Klikk **Ferdig**.
+7. I «Trenger deg nå» hos Kari: velg en hjelper for «Hente antrekk» og klikk **Gi oppgaven**. Siden blir stående ved kortet. Klikker du **Gi oppgaven** uten å velge hjelper, får du «Velg en hjelper.» under valget.
+8. Gi «Kjøpe pynt» (avslått av Kim) til Ola på samme måte. Kims side viser den ikke lenger.
+9. Åpne **Hjelpere**, og klikk **Kopier lenke** ved en hjelper. Lenken kopieres uten å vises på siden; **Vis lenken** viser den hvis kopieringen ikke virker.
+10. Åpne **Alle oppgaver** og klikk **Endre** på en oppgave. I redigeringsboksen kan du endre navn og frist (**Lagre**), **Marker som ferdig** eller **Slett oppgaven**. Legg til en oppgave i kortet **Ny oppgave**. Ferdige oppgaver står sist og kompakt.
+11. Opprett et nytt arrangement fra malen Bryllup eller Utdrikningslag. Knappen viser «Lager utkast …» mens planen lages, og et dobbeltklikk gir bare ett arrangement. Det nye arrangementet får sin egen fane.
+12. Legg til én hjelper til i Bryllupet med **+ Legg til hjelper** (det har fire). Ved fem hjelpere forsvinner skjemaet, fordi et arrangement kan ha maks fem.
+13. Åpne **Testinnboks** og klikk **Send påminnelser nå**. Gjør steg 13–15 først, eller etter en ny seed: steg 6 gjør «Bestille kake» ferdig, og da blir det én påminnelse mindre. Med nye testdata sier meldingen «12 påminnelser er sendt.»: 2 for Bryllupet og 10 for Utdrikningslaget (se [docs/fixtures.md](docs/fixtures.md)). Hver påminnelse gjelder én oppgave og har en lenke.
+14. Klikk **Send påminnelser nå** igjen. Meldingen sier «Ingen påminnelser har forfalt.», fordi hvert ja gir høyst én påminnelse.
+15. Åpne lenken i Olas påminnelse om «Planlegge bordplassering». Siden «Oppgaver du har sagt ja til» viser bare oppgavene han har sagt ja til. Klikk **Ferdig**. Du kommer til hele hjelpersiden, og oppgaven står som Ferdig.
+16. Prøv sidene i nettleserens mobilvisning (360 px) og bare med tastaturet: ingen sidelengs rulling, og alle knapper og kort kan brukes med Tab, Enter og mellomrom.
 
 ## Kjente begrensninger
 
@@ -156,6 +166,7 @@ public/               stilark og copy.js for nettleseren
 seed/                 testdataene og kommandoene som legger dem inn
 tests/                automatiske tester (Vitest)
 docs/                 dokumentasjon for sensor og brukere av repoet
+  skjermbilder/       skjermbildene i README
 .docs/                BMAD-planlegging og implementasjonsartefakter
 .logs/                sesjonslogger fra KI-øktene, per bruker
 _bmad/, .claude/      BMAD-rammeverket og skills for Claude Code
