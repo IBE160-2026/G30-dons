@@ -102,7 +102,7 @@ All later sections use these terms exactly.
   - **Done:** finished. Set by the helper or the organizer.
   - **Can't be done:** the helper accepted but reports they cannot finish it.
 - **Urgent:** an Accepted task that is due within 3 days or past its deadline.
-- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or that is Open and either was assigned 7 or more days ago or is due within 3 days or past its deadline.
+- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or that is Open and either was assigned 7 or more days ago or is due within 3 days or past its deadline and was assigned before today.
 - **On track:** an event with no Urgent tasks and no tasks in Needs a helper.
 - **Reminder:** a fixed-text email to a helper about one Accepted task, containing a reminder link.
 - **Reminder link:** a link that shows the helper only their Accepted tasks.
@@ -270,7 +270,7 @@ Consequence: given the seed data, each summary shows the counts in the fixture t
 #### FR-21: Status rules · Must
 The system derives task states exactly as defined in the Glossary.
 - Urgent, Needs a helper and On track are recalculated against the current date every time a page is shown.
-- An Open task counts as Needs a helper when it was assigned 7 or more days ago (counted from the time of assignment), or when it is due within 3 days, however recently it was assigned.
+- An Open task counts as Needs a helper when it was assigned 7 or more days ago (counted from the time of assignment), or when it is due within 3 days or past its deadline and was assigned before today. (Changed on 2026-12-04 after the manual test of Story 5.1: a task Kari has just given to a new helper stayed in Needs you now and never reached Progress. The new helper now has until the next day to answer.)
 - An Unassigned task always counts as Needs a helper, so an event with Unassigned tasks is never On track.
 - Events whose date has passed are left out of Urgent and Needs a helper.
 

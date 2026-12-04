@@ -42,7 +42,7 @@ FR18 (Must, moved from Should by the user on 2026-10-24): The reminder has a fix
 FR19 (Must, moved from Should by the user on 2026-10-24): The overview shows one summary per event: On track, or the counts of Urgent tasks and tasks in Needs a helper.
 FR20 (Must): The event view shows the name, date, days to the event, place and guest count, with the other fields one click away, plus three summaries: Needs you now (Needs a helper, then Urgent, each with its action; hidden when empty), Progress ("N of M done", the count per status, and the tasks due this week and next week, Monday to Sunday) and Messages (New replies and a preview of the newest; the full list on request). Changed with the PRD on 2026-11-10 (UX design, Story 5.1): the week groups replace "next deadline".
 FR21 (Must): Statuses are derived per the Glossary, recalculated on every page load:
-  - Open tasks need a helper after 7 days, or when the deadline is within 3 days or past.
+  - Open tasks need a helper after 7 days, or when the deadline is within 3 days or past and the task was assigned before today (changed 2026-12-04).
   - Unassigned tasks always need a helper.
   - Past events are excluded.
 FR22 (Must): Pages show the current state on every load. No real-time push.
@@ -323,7 +323,7 @@ So that nothing gets stuck without me noticing.
 **When** `domain/status.ts` evaluates them
 **Then** it derives the states exactly as in AD-3 and FR21:
 - **Urgent:** an Accepted task due within 3 days.
-- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or an Open task that was assigned 7 or more Oslo days ago or is due within 3 days or overdue.
+- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or an Open task that was assigned 7 or more Oslo days ago, or is due within 3 days or overdue and was assigned before today.
 - **Past events:** left out of both counts.
 - **On track:** no Urgent tasks and no tasks in Needs a helper.
 

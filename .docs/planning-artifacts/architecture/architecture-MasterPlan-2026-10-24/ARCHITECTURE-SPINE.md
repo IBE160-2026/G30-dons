@@ -93,7 +93,7 @@ Done tasks keep their status and helper when the helper is removed. The helper p
   - **Needs a helper** covers:
     - Unassigned, Declined and Can't be done tasks.
     - An Open task assigned 7 or more Oslo calendar days ago.
-    - An Open task whose deadline is today + 3 or earlier, including deadlines already past.
+    - An Open task whose deadline is today + 3 or earlier, including deadlines already past, and that was assigned before today (Oslo calendar day). A task given today waits for the new helper's answer until tomorrow (changed 2026-12-04, Story 5.1).
   - **Urgent** is an Accepted task with deadline ≤ today + 3.
   - **Counts:** M is all tasks in the event. The next deadline is the earliest deadline ≥ today among tasks not Done.
   - **Past events:** events whose date is before today are left out of Urgent and Needs a helper.
