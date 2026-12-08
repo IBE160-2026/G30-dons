@@ -162,7 +162,7 @@ From `CLAUDE.md`. The story is done when:
 - **Code:** the new `src/routes/organizer/createOnce.ts` holds the token (18 random bytes as base64url), the check of its form and the map from organizer and token to the pending `createEvent` (`f7f0cc9`). The map is made once per router, so each app in the tests has its own. The expiry uses the app's `Clock` (AD-4); old entries are removed on the next create. `POST /events` keeps a valid token when the form is shown again with an error. `public/submit-once.js` is a classic script like `copy.js`: on submit it disables the button, shows «Lager utkast …» and stops a second submit; `pageshow` restores the button when the browser brings the page back from its cache.
 - **Test corrected:** the test required `'use strict'` on the first line, but `copy.js` has a comment first and the directive inside the function. The test now accepts that pattern (`c2ba7f8`).
 - **Mutation check:** with the lookup of a pending create switched off, the overlap test and the repeat test failed. The file was restored afterwards.
-- **Not tested:** that an entry expires after 10 minutes. It is listed as an open item in `.logs/fdhimolde/issues.md` (user, 2026-11-30).
+- **Not tested:** that an entry expires after 10 minutes. It is listed as an open item in `.logs/fdhimolde/issues.md` (user, 2026-11-30). Tested after the code review on 2026-12-08 (`d691f45`).
 - **Verified:** `npm test` (26 files, 431 tests), `npm run typecheck` and `npm run lint` are green.
 
 ## Spec Change Log
