@@ -391,7 +391,7 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
     try {
       await updateTask(db, clock, organizerOf(res).id, eventId, taskId, parsed.data);
       setFlash(req, 'Oppgaven er lagret.');
-      res.redirect(paths.event(eventId));
+      res.redirect(backToCard(eventId, req.body?.fra));
     } catch (err) {
       const field = fieldOf(err);
       if (field && err instanceof DomainError) {
@@ -405,7 +405,7 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
     const eventId = idParam(req, 'eventId');
     await deleteTask(db, organizerOf(res).id, eventId, idParam(req, 'taskId'));
     setFlash(req, 'Oppgaven er slettet.');
-    res.redirect(paths.event(eventId));
+    res.redirect(backToCard(eventId, req.body?.fra));
   });
 
   router.post(paths.helpers(':eventId'), async (req, res) => {

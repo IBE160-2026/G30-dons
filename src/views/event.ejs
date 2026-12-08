@@ -195,6 +195,7 @@
                 <% if (box) { %>
                   <div class="edit-box" id="edit-<%= t.id %>">
                     <form method="post" action="<%= paths.task(event.id, t.id) %>" class="stacked-form" novalidate>
+                      <input type="hidden" name="fra" value="oppgaver">
                       <label for="title-<%= t.id %>">Oppgave</label>
                       <input id="title-<%= t.id %>" name="title" type="text" maxlength="120" value="<%= box.values.title %>" required<%- errorAttrs(`title-${t.id}`, box.errors.title, true) %>>
                       <% if (box.errors.title) { %><p class="field-error" id="title-<%= t.id %>-error"><%= box.errors.title %></p><% } %>
@@ -227,6 +228,7 @@
                         </form>
                       <% } %>
                       <form method="post" action="<%= paths.deleteTask(event.id, t.id) %>" class="inline">
+                        <input type="hidden" name="fra" value="oppgaver">
                         <button type="submit" class="button-danger small">Slett oppgaven</button>
                       </form>
                       <a href="<%= paths.event(event.id) %>#task-<%= t.id %>">Avbryt</a>

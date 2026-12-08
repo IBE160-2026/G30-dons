@@ -221,7 +221,14 @@ describe('back to the same place after a button (issue from the manual test 2 De
     const { kari, eventId, kim, ids } = await wedding();
     const id = ids['Sende invitasjoner']!;
     const box = row((await kari.get(`/events/${eventId}?endre=${id}`)).text, id);
-    expect(box.match(/<input type="hidden" name="fra" value="oppgaver">/g)).toHaveLength(2);
+    // All four buttons in the box: «Lagre», «Gi oppgaven», «Marker som ferdig» and «Slett oppgaven».
+    expect(box.match(/<input type="hidden" name="fra" value="oppgaver">/g)).toHaveLength(4);
+
+    const save = await kari
+      .post(`/events/${eventId}/tasks/${id}`)
+      .type('form')
+      .send({ title: 'Sende invitasjoner i posten', deadline: '2026-11-06', fra: 'oppgaver' });
+    expect(save.headers.location).toBe(`/events/${eventId}#tasks-card`);
 
     const assign = await kari
       .post(`/events/${eventId}/tasks/${id}/assign`)
@@ -230,6 +237,8 @@ describe('back to the same place after a button (issue from the manual test 2 De
     expect(assign.headers.location).toBe(`/events/${eventId}#tasks-card`);
     const done = await kari.post(`/events/${eventId}/tasks/${id}/done`).type('form').send({ fra: 'oppgaver' });
     expect(done.headers.location).toBe(`/events/${eventId}#tasks-card`);
+    const remove = await kari.post(`/events/${eventId}/tasks/${id}/delete`).type('form').send({ fra: 'oppgaver' });
+    expect(remove.headers.location).toBe(`/events/${eventId}#tasks-card`);
     const plain = await kari.post(`/events/${eventId}/tasks/${ids['Bestille blomster']}/done`);
     expect(plain.headers.location).toBe(`/events/${eventId}`);
   });
