@@ -58,6 +58,13 @@ describe('AD-18: the stylesheet is locked to the DESIGN.md tokens', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('takes max widths from the spacing tokens; only 100% and none are literal (review of PR #10)', () => {
+    const offenders = declarations
+      .filter(({ property, value }) => property === 'max-width' && !tokenOnly(value) && !/^(100%|none)$/.test(value))
+      .map(({ property, value }) => `${property}: ${value}`);
+    expect(offenders).toEqual([]);
+  });
+
   it('lets no view style itself with a style attribute', () => {
     const dir = new URL('../src/views/', import.meta.url);
     const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ejs'));

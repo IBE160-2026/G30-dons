@@ -88,6 +88,8 @@
   --space-margin-mobile: 16px;
   --space-card-gap: 18px;
   --space-plain-max: 420px;
+  --space-form-max: 560px;
+  --space-helper-max: 640px;
   --space-touch-min: 48px;
   --space-control-min: 40px;
 
@@ -464,7 +466,7 @@ progress::-moz-progress-bar {
   margin: 0;
 }
 .form-card {
-  max-width: 560px;
+  max-width: var(--space-form-max);
   margin: 0 auto;
 }
 fieldset {
@@ -886,7 +888,7 @@ button.small {
   background: var(--color-background);
 }
 .helper-page {
-  max-width: 640px;
+  max-width: var(--space-helper-max);
   margin: 0 auto;
   padding: var(--space-4) var(--space-margin-mobile);
   overflow-wrap: anywhere;

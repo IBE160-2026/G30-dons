@@ -106,6 +106,8 @@ spacing:
   margin-mobile: 16px
   card-gap: 18px
   plain-max: 420px
+  form-max: 560px
+  helper-max: 640px
   breakpoint: 860px
   touch-min: 48px
 components:
@@ -241,8 +243,8 @@ Group labels and day names are in `{colors.muted}`. Fallbacks: Georgia for Lora,
 
 ## Layout & Spacing
 
-- Organizer pages: a centered column up to `{spacing.page-max}`. The event view has a main column and a `{spacing.side-column}` side column (helpers and messages), which stacks under the main column below `{spacing.breakpoint}`.
-- Helper pages are a single column designed for 360 px, with `{spacing.margin-mobile}` side margins and no sideways scrolling.
+- Organizer pages: a centered column up to `{spacing.page-max}`. The event view has a main column and a `{spacing.side-column}` side column (helpers and messages), which stacks under the main column below `{spacing.breakpoint}`. Form pages such as «Nytt arrangement» are a centered card at most `{spacing.form-max}` wide.
+- Helper pages are a single column designed for 360 px, with `{spacing.margin-mobile}` side margins and no sideways scrolling, and at most `{spacing.helper-max}` wide on a larger screen.
 - Spacing follows a 4 px base (`{spacing.1}`–`{spacing.6}`). Cards are `{spacing.card-gap}` apart; rows inside cards are separated by a 1 px `{colors.line}` rule, not by boxes.
 - Generous air is part of the calm. When a surface feels crowded, hide detail behind a disclosure rather than shrinking type.
 
