@@ -60,3 +60,9 @@ The next three items come from the review of the UX design «Porselen» (2026-11
 - source_spec: `.docs/implementation-artifacts/spec-5-1-build-the-porselen-design.md`
   summary: Note in spec 5.1 that the Boundaries line «no change to `domain/status.ts` rules» was renegotiated.
   evidence: `status.ts` was changed on 2026-12-04 (`3d33fa3`) and 2026-12-08 (`4c591dd`), with the user's approval, and both are in the Spec Change Log. The Boundaries section is frozen («do not modify unless human renegotiates»), so it still says «Never», and the Code Map calls `status.ts` read only. Settle when the spec is set to done.
+
+## Deferred from: the Docker test before delivery (2026-12-08)
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-build-the-porselen-design.md`
+  summary: Show «Lenken er kopiert» next to the «Kopier lenke» button that was pressed, not only on the shared status line under the helper list.
+  evidence: In the Docker test on 2026-12-08 the user did not notice the message at first: it sits on one `role="status"` line under the whole list (`#copy-status` in `src/views/event.ejs`), and with four helpers that is well below the button. It is there when you look for it, and the copying works, so the user chose to keep it as it is for the delivery (D6 in spec 5.1).
