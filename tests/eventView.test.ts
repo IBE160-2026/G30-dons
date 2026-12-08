@@ -164,6 +164,34 @@ describe('«Trenger deg nå»', () => {
     expect(html).not.toMatch(/<script(?![^>]*src=)/i);
   });
 
+  it('shows the message of the helper’s newest reply on the row, and none when that reply had none', async () => {
+    const { kari, eventId, kim, ids } = await wedding();
+    const lokale = ids['Leie lokale']!;
+    const reply = (body: string | null, action: 'yes' | 'no', createdAt: string) =>
+      ctx.db.insert(messages).values({
+        taskId: lokale,
+        helperId: kim.id,
+        action,
+        statusAfter: action === 'yes' ? 'accepted' : 'declined',
+        body,
+        createdAt,
+        seenAt: null,
+      });
+    // Kim said yes with a message, then no with another (review of PR #10).
+    await reply('Gleder meg!', 'yes', '2026-11-01T08:00:00.000Z');
+    await reply('Beklager, jeg ble syk', 'no', '2026-11-01T09:00:00.000Z');
+    let needs = card((await kari.get(`/events/${eventId}`)).text, 'needs-you');
+    expect(needs).toContain('Beklager, jeg ble syk');
+    expect(needs).not.toContain('Gleder meg!');
+    expect(needs).not.toContain('Jeg er bortreist den helgen');
+
+    // The newest reply has no message: the row shows none, not an older one.
+    await reply(null, 'no', '2026-11-01T10:00:00.000Z');
+    needs = card((await kari.get(`/events/${eventId}`)).text, 'needs-you');
+    expect(needs).not.toContain('Beklager, jeg ble syk');
+    expect(needs).not.toContain('Gleder meg!');
+  });
+
   it('gives an urgent task to another helper from its row: Open with Kim, out of «Trenger deg nå»', async () => {
     const { kari, eventId, kim, ids } = await wedding();
     const kake = ids['Bestille kake']!;
