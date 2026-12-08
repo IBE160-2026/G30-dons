@@ -86,6 +86,8 @@ context:
 
 ## Spec Change Log
 
+- **2026-12-08, the disclosure is left out of the reminder view (FR-18).** The approved Code Map put «Ombestemt deg? Endre svaret» in the reminder view (`?view=accepted`) too. While building, the Story 3.1 test for that view failed, because FR-18 says the reminder link offers only «Ferdig» and «Kan ikke gjøres» for the Accepted tasks. The Code Map now says the disclosure is not in the reminder view, the view checks `!reminderView`, and the new test asserts the disclosure is absent there and present on the full page (`d0a5aa7`, `b96be2d`). Known-bad state avoided: a «Nei» button on the reminder link, against FR-18, and a changed Story 3.1 test. KEEP: the Story 3.1 test stays unchanged; the full helper page keeps the disclosure. The frozen intent is unchanged: it does not name the reminder view.
+
 ## Review Triage Log
 
 Review 1 (2026-12-08), three layers: blind hunter (BH), edge-case hunter (ECH), verification gap (VG), on the diff from `116cd61`. VG found no verification gap. No intent_gap or bad_spec, so no loopback.
