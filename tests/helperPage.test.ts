@@ -731,6 +731,8 @@ describe('changing an answer (story 3.3, FR-14)', () => {
 
   it('Ja on a Declined task that is still his: Accepted with a new accepted_at, one message', async () => {
     const { kari, bryllup, ola, task } = await scenario();
+    // A deadline far ahead, so an Accepted task is neither Urgent nor Needs a helper.
+    await ctx.db.update(tasks).set({ deadline: '2027-01-15' }).where(eq(tasks.id, task.id));
     await helperPost(ola.linkToken, task.id, { action: 'no' });
     const res = await helperPost(ola.linkToken, task.id, { action: 'yes' });
     expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
@@ -797,11 +799,12 @@ describe('changing an answer (story 3.3, FR-14)', () => {
     }
   });
 
-  it('shows the disclosure in the reminder view too', async () => {
+  it('leaves the disclosure out of the reminder view, which offers only Ferdig and Kan ikke gjøres (FR-18)', async () => {
     const { ola, task } = await scenario();
     await helperPost(ola.linkToken, task.id, { action: 'yes' });
     const view = (await request(ctx.app).get(`/h/${ola.linkToken}?view=accepted`)).text;
-    expect(cardOf(view, task.title)).toContain('Ombestemt deg? Endre svaret');
+    expect(cardOf(view, task.title)).not.toContain('Ombestemt deg?');
+    expect((await request(ctx.app).get(`/h/${ola.linkToken}`)).text).toContain('Ombestemt deg? Endre svaret');
   });
 
   /** A fresh organizer and helper with one task taken to Done or Can't be done. */
