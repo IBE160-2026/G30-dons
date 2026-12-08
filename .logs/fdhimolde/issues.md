@@ -57,5 +57,5 @@
 - [x] 2026-12-08 [spec-story-5-1](988-2026-11-10-16-08-44-spec-story-5-1.md) — Sjekk ved 360 px at «Marker som ferdig» og «Endre» (`.button-quiet`) er store nok å trykke på (funn 14 i kodegjennomgangen) (løst 2026-12-08: lette å treffe, ført i `a83b486`)
 - [x] 2026-12-08 [spec-story-5-1](988-2026-11-10-16-08-44-spec-story-5-1.md) — PR #10: oppdater beskrivelsen med kodegjennomgangen, så `gh pr ready` og merge; etter merge settes spec og `sprint-status.yaml` til `done` (løst 2026-12-08: PR #10 slått inn i `ce6336e`, done i `f6a9742`)
 - [x] 2026-12-08 [spec-story-3-3](984-2026-12-08-13-53-48-spec-story-3-3.md) — Manuell sjekk av «Ombestemt deg? Endre svaret» ved 360 px og med tastatur, ført i `docs/traceability.md` (løst 2026-12-08: ok, ført i `a83b486`)
-- [ ] 2026-12-08 [kutt-for-levering](983-2026-12-08-15-10-00-kutt-for-levering.md) — Test Docker på nytt etter 5.1 og 3.3 (steg 1–5 i «Kjør med Docker»), og før resultatet med dato i `docs/traceability.md`
+- [x] 2026-12-08 [kutt-for-levering](983-2026-12-08-15-10-00-kutt-for-levering.md) — Test Docker på nytt etter 5.1 og 3.3 (steg 1–5 i «Kjør med Docker»), og før resultatet med dato i `docs/traceability.md` (løst 2026-12-08: alt ok, ført i `8ad0bc8`)
 - [ ] 2026-12-08 [kutt-for-levering](983-2026-12-08-15-10-00-kutt-for-levering.md) — Refleksjonsrapporten, frist 15. desember
