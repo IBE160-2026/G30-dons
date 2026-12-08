@@ -2,7 +2,7 @@
 title: 'Story 3.3: Ola changes his answer'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 baseline_commit: '116cd613fabddd9a98ee93729c558dbd355cc969'
 route: 'dispatch'
 review_loop_iteration: 0
