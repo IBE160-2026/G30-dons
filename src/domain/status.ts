@@ -29,7 +29,8 @@ const deadlineIsClose = (task: StatusTask, today: string) => task.deadline <= ad
 
 /**
  * Needs a helper: Unassigned, Declined or Can't be done; or Open for 7+ days; or Open with a close
- * deadline and given before today. A task given today waits for the new helper's answer until tomorrow.
+ * deadline and given before today; or Open with a deadline already past. A task given today waits for
+ * the new helper's answer until tomorrow, unless its deadline has passed.
  */
 export function needsHelper(task: StatusTask, today: string): boolean {
   switch (task.status) {
@@ -38,6 +39,8 @@ export function needsHelper(task: StatusTask, today: string): boolean {
     case 'cant_do':
       return true;
     case 'open': {
+      // A deadline already past cannot wait for an answer: it would be in no card until tomorrow.
+      if (task.deadline < today) return true;
       if (task.assignedAt === null) return deadlineIsClose(task, today);
       const daysWaiting = daysBetween(osloDate(task.assignedAt), today);
       return daysWaiting >= (deadlineIsClose(task, today) ? CLOSE_DEADLINE_ANSWER_DAYS : OPEN_STALE_DAYS);
