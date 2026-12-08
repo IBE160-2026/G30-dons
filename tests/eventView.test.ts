@@ -545,7 +545,7 @@ describe('the edit box (D2)', () => {
     const box = row(res.text, id);
     expect(box).toContain('class="edit-box"');
     expect(box).toContain('Skriv inn en oppgave.');
-    expect(box).toMatch(/aria-describedby="title-\d+-error"/);
+    expect(box).toMatch(/aria-describedby="title-\d+-error" aria-invalid="true"/);
   });
 });
 
@@ -559,7 +559,9 @@ describe('«Gi oppgaven» without a helper (D7)', () => {
     expect(isOpen(res.text, 'tasks-card')).toBe(true);
     const box = row(res.text, id);
     expect(box).toMatch(
-      new RegExp(`<select id="assign-${id}" name="helperId" aria-describedby="assign-${id}-error" autofocus>`),
+      new RegExp(
+        `<select id="assign-${id}" name="helperId" aria-describedby="assign-${id}-error" aria-invalid="true" autofocus>`,
+      ),
     );
     expectOrder(box, [`id="assign-${id}"`, `<p class="field-error" id="assign-${id}-error">Velg en hjelper.</p>`]);
     expect(res.text.match(/autofocus/g)).toHaveLength(1);
@@ -586,7 +588,7 @@ describe('«Gi oppgaven» without a helper (D7)', () => {
     const needs = card(res.text, 'needs-you');
     expect(needs).toMatch(
       new RegExp(
-        `<select id="needs-assign-${id}" name="helperId" aria-describedby="needs-assign-${id}-error" autofocus>`,
+        `<select id="needs-assign-${id}" name="helperId" aria-describedby="needs-assign-${id}-error" aria-invalid="true" autofocus>`,
       ),
     );
     expect(needs).toContain(`<p class="field-error" id="needs-assign-${id}-error">Velg en hjelper.</p>`);

@@ -3,7 +3,7 @@
 <%
   const blank = (v) => (v === null || v === undefined || v === '' ? '–' : v);
   const errorAttrs = (id, error, focus) =>
-    error ? ` aria-describedby="${id}-error"${focus ? ' autofocus' : ''}` : '';
+    error ? ` aria-describedby="${id}-error" aria-invalid="true"${focus ? ' autofocus' : ''}` : '';
 %>
 <div class="event-head">
   <h1><%= event.name %></h1>
