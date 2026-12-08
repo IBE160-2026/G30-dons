@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ai from '../src/ai/index.ts';
 import { events } from '../src/db/schema.ts';
+import { CREATE_TOKEN_TTL_MS, createOnce } from '../src/routes/organizer/createOnce.ts';
 import { TEST_DB_DIR } from './dbDir.ts';
 import { setupTestApp, type TestContext } from './helpers.ts';
 
@@ -188,3 +189,45 @@ describe('the waiting state in the browser', () => {
     expect(script).not.toMatch(/^\s*(import|export)\s/m);
   });
 });
+
+describe('createOnce with a clock that moves (review of PR #10)', () => {
+  /** A clock the test moves forward by hand. */
+  function movingClock(start: string) {
+    let ms = Date.parse(start);
+    return {
+      clock: { now: () => new Date(ms).toISOString(), today: () => new Date(ms).toISOString().slice(0, 10) },
+      advance: (by: number) => {
+        ms += by;
+      },
+    };
+  }
+  const TOKEN = 'abcdefghijklmnopqrstuvwx';
+
+  it('joins a repeat just under ten minutes, and creates again once the token has expired', async () => {
+    const { clock, advance } = movingClock('2026-11-01T10:00:00.000Z');
+    const run = createOnce<number>(clock);
+    let created = 0;
+    const create = async () => ++created;
+
+    expect(await run(1, TOKEN, create)).toBe(1);
+    advance(CREATE_TOKEN_TTL_MS - 1);
+    expect(await run(1, TOKEN, create)).toBe(1);
+    advance(1);
+    expect(await run(1, TOKEN, create)).toBe(2);
+    expect(created).toBe(2);
+  });
+
+  it('lets a request that joins a failing create get the same rejection', async () => {
+    const { clock } = movingClock('2026-11-01T10:00:00.000Z');
+    const run = createOnce<number>(clock);
+    let fail!: (err: Error) => void;
+    const first = run(1, TOKEN, () => new Promise<number>((_, reject) => (fail = reject)));
+    const joined = run(1, TOKEN, async () => 99);
+    fail(new Error('event_date_in_past'));
+    await expect(first).rejects.toThrow('event_date_in_past');
+    await expect(joined).rejects.toThrow('event_date_in_past');
+    // The failed create freed the token.
+    expect(await run(1, TOKEN, async () => 7)).toBe(7);
+  });
+});
+
