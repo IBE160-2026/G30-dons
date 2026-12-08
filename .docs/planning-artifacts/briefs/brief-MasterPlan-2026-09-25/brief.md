@@ -2,7 +2,7 @@
 title: "Product Brief: MasterPlan"
 status: final
 created: 2026-09-25
-updated: 2026-11-17
+updated: 2026-12-08
 ---
 
 # Product Brief: MasterPlan
@@ -66,6 +66,8 @@ Version 1 is a web app, built solo in about two months.
 5. An organizer overview across all events.
 6. One type of email reminder, with a fixed text.
 
+*Changed 2026-12-08:* items 1–6 are built. For item 3, the delivered version has the AI chain with a mock plan, validation and the template fallback, tested end to end; the connection to a real language model is cut, because it costs money and the examiner runs the app without keys. Deployment, real email and the friends test are cut too. The reasons are in the PRD, §8 → Cuts for the delivery.
+
 **Stage 2 (if there's time), in priority order:**
 1. Evaluations during and after events, with an AI summary.
 2. A minimum experience bank: evaluations stored anonymized and available to the AI.
@@ -101,7 +103,7 @@ Version 1 is a web app, built solo in about two months.
 7. **Overview:** given a fixed set of test events, the overview shows the expected number of tasks in each status, per event.
 8. **Reminders:** a reminder is created at the right time for an accepted, unfinished task, following the rule in criterion 4. In test mode it lands in the test inbox. Unanswered tasks get no reminder: after 7 days without an answer they are flagged on the organizer's page so she can follow up.
 
-**Product (evaluation).** Before the November deadline, 2–3 friends run a realistic test event as helpers. These goals depend on how the helpers behave, so they are used to evaluate the product, not as tests.
+**Product (evaluation).** Before the November deadline, 2–3 friends run a realistic test event as helpers. These goals depend on how the helpers behave, so they are used to evaluate the product, not as tests. *(Not run: the friends test is cut, see the PRD, §8 → Cuts for the delivery, 2026-12-08.)*
 - **No task is silently forgotten.** Every task ends up done or openly declined.
 - **Answers:** at least **80%** of tasks get a yes or no within 3 days.
 - **On time:** at least **80%** of accepted tasks are done by their deadline.
