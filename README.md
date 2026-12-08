@@ -40,7 +40,7 @@ Krever Docker. Appen kjører i testmodus med standardinnstillingene fra `.env.ex
 
 4. **Logg inn** med `kari@example.no` / `hemmelig123`. Oversikten viser Bryllupet med oppgaver som haster, og Utdrikningslaget som «I rute».
 
-5. **Påminnelser:** klikk **Testinnboks** øverst til høyre, og deretter **Send påminnelser nå**. Testinnboksen viser 12 påminnelser, uten nøkler eller nett. Påminnelsene sendes bare når du klikker knappen. Den automatiske daglige sjekken kommer først med publiseringen (Story 3.2).
+5. **Påminnelser:** klikk **Testinnboks** øverst til høyre, og deretter **Send påminnelser nå**. Testinnboksen viser 12 påminnelser, uten nøkler eller nett. Påminnelsene sendes bare når du klikker knappen. En automatisk daglig sjekk er ikke bygget, fordi den hører til publiseringen (Story 3.2), som er kuttet.
 
 6. **Stopp og nullstill:** trykk `Ctrl+C` i terminalen (eller `docker stop <container>`). Med `--rm` slettes containeren og dataene, så neste `docker run` starter med nye testdata.
 
