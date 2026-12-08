@@ -114,8 +114,8 @@ Tallene under stemmer på dagen testdataene lages, og før du har endret noe. En
 1. Logg inn som Kari. Oversikten hilser deg med navn og viser ett kort per arrangement: Bryllupet med «2 haster · 4 trenger hjelper», «2 nye svar» og «15 av 23 ferdig», og Utdrikningslaget med «I rute», «1 nytt svar» og «6 av 16 ferdig».
 2. Åpne Bryllupet. «Trenger deg nå» viser de seks oppgavene som trenger deg: fire som trenger hjelper og to som haster. Til høyre står kortene **Hjelpere** og **Meldinger**, og under står **Fremdrift** med fristene gruppert per uke og **Alle oppgaver**.
 3. Klikk **Vis alle svar** under Meldinger. Svarene listes, de nye er merket «Ny», og når du går tilbake, er antallet nye svar 0. Forhåndsvisningen i kortet merker ingenting som lest.
-4. Åpne Olas lenke i et privat vindu. Banneret sier «1 oppgave venter på svaret ditt», og «Lage bordkort» er merket «Svar ønskes». Klikk **Ja, jeg tar den**, gjerne med en melding.
-5. Last Bryllupet på nytt hos Kari. «Lage bordkort» er ikke lenger i «Trenger deg nå», og svaret er et nytt svar i Meldinger.
+4. Åpne Olas lenke i et privat vindu. Banneret sier «1 oppgave venter på svaret ditt», og «Lage bordkort» er merket «Svar ønskes». Klikk **Ja, jeg tar den**, gjerne med en melding. Takken sier «Takk! Kari ser at du tar «Lage bordkort».».
+5. Last Bryllupet på nytt hos Kari. «Lage bordkort» er ikke lenger i «Trenger deg nå», og svaret er et nytt svar i Meldinger. Har Ola ombestemt seg? Gå tilbake til Olas vindu, åpne **Ombestemt deg? Endre svaret** på kortet og klikk **Nei**: takken sier «Takk for at du sa fra! …», og hos Kari er oppgaven tilbake i «Trenger deg nå». Med **Ja, jeg tar den** i samme boks tar han den igjen.
 6. Åpne Siris lenke. «Bestille kake» viser «Endret etter at du svarte», fordi Kari har flyttet fristen. Klikk **Ferdig**.
 7. I «Trenger deg nå» hos Kari: velg en hjelper for «Hente antrekk» og klikk **Gi oppgaven**. Siden blir stående ved kortet. Klikker du **Gi oppgaven** uten å velge hjelper, får du «Velg en hjelper.» under valget.
 8. Gi «Kjøpe pynt» (avslått av Kim) til Ola på samme måte. Kims side viser den ikke lenger.

@@ -29,17 +29,20 @@ Follow-through is the core promise of the product: every task has someone respon
 - **Computed at check time.** `services/reminders.run(now, today)` selects Accepted tasks and asks `domain/reminderDue` whether each is due. No stored schedule.
 - **Claim, then send.** For each due task, insert a `reminders_sent` row unique on `(task_id, accepted_at)` first, then call `mail.send`; on failure delete the row so the next run retries. `reminders_sent` cascades from `tasks`.
 - **Triggers.** In test mode the **Send påminnelser nå** button calls `run` (Story 3.1). When deployed, `POST /internal/reminders/run` with header `X-Cron-Secret`, compared in constant time, calls the same function; the route exists only when `CRON_SECRET` is set. The route, the setting and the cron-job.org schedule (wake-up GET, then POST twice, safe because the run is idempotent) belong to Story 3.2, since only a deployed app needs them.
-- **One mail entry point.** `mail/send({ organizerId, to, subject, text, links, kind })` looks up the organizer itself. All text comes from `mail/texts.ts`; a snapshot test covers the reminder text. Sender name "MasterPlan på vegne av ‹organizer›", `Reply-To` the organizer's email. A failed send throws `MailError`.
+- **One mail entry point.** `mail/send({ organizerId, to, subject, text, links, kind })` looks up the organizer itself. All text comes from `mail/texts.ts`; a test checks the full reminder text against the fixed text decided before the code. Sender name "MasterPlan på vegne av ‹organizer›", `Reply-To` the organizer's email. A failed send throws `MailError`.
 - **Test mode** writes to `outbox_emails` (`organizer_id`, `to`, `from_name`, `reply_to`, `subject`, `text`, `links` JSON, `kind`, `created_at`). `MAIL_TRANSPORT=disabled` writes nothing, logs one line, and reminders are not sent. `gmail` belongs to Story 3.2.
 - **Time:** only `clock.now()`/`clock.today()` (Oslo date); all day arithmetic through `domain/dates.ts`. Tests use a fixed clock.
 - **Config:** read once in `config.ts`. `CRON_SECRET` is added with the cron route in Story 3.2.
 - **Migrations:** one committed `drizzle-kit generate` migration per schema change; `reminders_sent` and `outbox_emails` arrive in Story 3.1.
 - **Layers:** routes → services → domain; mail and other side effects outside transactions; one console line per reminder run and per send failure.
-- Story 3.3 reuses the helper state machine and `tasks.apply`; a yes after a no sets a new `accepted_at`, which the reminder log treats as a new yes.
+- Story 3.3 reuses the helper state machine and `tasks.apply`; a yes after a no sets a new `accepted_at`, which the reminder log treats as a new yes. A no clears `accepted_at` (field invariant). No migration.
 
 ## UX & Interaction Patterns
 
-- Norwegian UI text written in the EJS views; existing flash (`role="status"`), muted text and button styles; no inline JavaScript.
+- The app uses the Porselen design (Story 5.1): every class comes from `public/styles.css`, whose values come only from the `DESIGN.md` tokens (AD-18); no `style` attributes and no inline JavaScript.
+- Helper task card: Accepted and Declined cards get a disclosure «Ombestemt deg? Endre svaret» holding the other answer («Nei» or «Ja, jeg tar den») and the optional message. Buttons at least 48 px; works from 360 px.
+- After an answer the flash names the organizer and the task, for example «Takk! Kari ser at du tar «Bestemme meny».», with matching texts for the other answers. A refused answer shows «Oppgaven er endret siden du åpnet siden. Se oppdatert status under.» (`role="alert"`).
+- Norwegian UI text written in the EJS views.
 - Counted text uses the singular for one ("1 påminnelse").
 - Empty states say what to do next.
 

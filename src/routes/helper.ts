@@ -32,10 +32,21 @@ const ACTION_LABELS = {
 } as const satisfies Record<HelperAction, string>;
 
 const NOTICES = {
-  lagret: { text: 'Takk! Svaret ditt er lagret.', error: false },
   feil: { text: errorText('helper_command_refused'), error: true },
   lang: { text: errorText('message_too_long'), error: true },
 } as const;
+
+type AnsweredStatus = 'accepted' | 'declined' | 'done' | 'cant_do';
+
+/** Story 3.3 (EXPERIENCE.md → Helper answered): the confirmation, by the task's status now. */
+const ANSWERED_TEXTS = {
+  accepted: (organizer, task) => `Takk! ${organizer} ser at du tar «${task}».`,
+  declined: (organizer, task) => `Takk for at du sa fra! ${organizer} ser at du ikke kan ta «${task}».`,
+  done: (organizer, task) => `Takk! ${organizer} ser at «${task}» er ferdig.`,
+  cant_do: (organizer, task) => `Takk! ${organizer} ser at «${task}» ikke kan gjøres.`,
+} as const satisfies Record<AnsweredStatus, (organizer: string, task: string) => string>;
+
+const isAnsweredStatus = (status: TaskStatus): status is AnsweredStatus => status in ANSWERED_TEXTS;
 
 const commandSchema = z.object({
   taskId: z
@@ -57,11 +68,17 @@ export function joinNames(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} og ${names.at(-1)}`;
 }
 
-function noticeOf(query: Record<string, unknown>): { text: string; error: boolean } | undefined {
-  if (query.lagret === '1') return NOTICES.lagret;
+/**
+ * The flash on the helper page. `?svar=<taskId>` gives the confirmation for one of his own tasks,
+ * built from its status now, so a reload shows the truth; any other id shows nothing.
+ */
+function noticeOf(query: Record<string, unknown>, page: HelperPage): { text: string; error: boolean } | undefined {
   if (query.feil === '1') return NOTICES.feil;
   if (query.feil === 'lang') return NOTICES.lang;
-  return undefined;
+  if (typeof query.svar !== 'string') return undefined;
+  const task = page.events.flatMap((e) => e.tasks).find((t) => String(t.id) === query.svar);
+  if (!task || !isAnsweredStatus(task.status)) return undefined;
+  return { text: ANSWERED_TEXTS[task.status](page.organizerName, task.title), error: false };
 }
 
 /** Story 5.1: «N oppgaver venter på svaret ditt», singular for one; null when nothing waits. */
@@ -122,7 +139,7 @@ export function helperRoutes(db: Db, clock: Clock): Router {
         ? `Takk for at du hjelper til! – ${page.organizerName}`
         : `Så fint at du er med! – ${page.organizerName}`,
       waiting: reminderView ? null : waitingText(openCount),
-      notice: noticeOf(req.query as Record<string, unknown>),
+      notice: noticeOf(req.query as Record<string, unknown>, fullPage),
       statusTexts: HELPER_STATUS_TEXTS,
       actionLabels: ACTION_LABELS,
       maxMessageLength: MAX_MESSAGE_LENGTH,
@@ -146,7 +163,7 @@ export function helperRoutes(db: Db, clock: Clock): Router {
     try {
       const result = await applyAsHelper(db, token, taskId, { action, message }, clock.now());
       if (result === 'invalidLink') return renderInvalid(res);
-      res.redirect(paths.helperNotice(token, 'lagret'));
+      res.redirect(paths.helperAnswered(token, taskId));
     } catch (err) {
       // Not his task, a task that does not exist, or a move that is no longer allowed.
       if (!(err instanceof DomainError)) throw err;

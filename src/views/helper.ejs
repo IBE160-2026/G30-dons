@@ -60,6 +60,18 @@
                 </div>
               </form>
             <% } %>
+            <% if (task.changeAction && !reminderView) { %>
+              <details class="message-box">
+                <summary>Ombestemt deg? Endre svaret</summary>
+                <form method="post" action="<%= paths.helperTask(page.token, task.id) %>" class="helper-form">
+                  <label for="change-message-<%= task.id %>">Melding (valgfritt)</label>
+                  <textarea id="change-message-<%= task.id %>" name="message" rows="2" maxlength="<%= maxMessageLength %>"></textarea>
+                  <div class="helper-actions">
+                    <button type="submit" class="helper-button helper-button-<%= task.changeAction %>" name="action" value="<%= task.changeAction %>"><%= actionLabels[task.changeAction] %></button>
+                  </div>
+                </form>
+              </details>
+            <% } %>
           </li>
         <% } %>
       <% } %>

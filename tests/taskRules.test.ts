@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type Actor, allowedHelperActions, type TaskState, transition } from '../src/domain/taskRules.ts';
+import {
+  type Actor,
+  allowedHelperActions,
+  changeAnswerAction,
+  type TaskState,
+  transition,
+} from '../src/domain/taskRules.ts';
 
 // AD-2: the organizer's assign, reassign and markDone moves, and the helper's answers.
 const NOW = '2026-11-01T10:00:00.000Z';
@@ -133,6 +139,26 @@ describe('helper answers', () => {
     });
   });
 
+  it('Accepted + no (story 3.3, FR-14): Declined, accepted_at cleared, and a message', () => {
+    expect(transition(acceptedByA, { action: 'no', message: 'Ble syk' }, ola, [], NOW)).toEqual({
+      kind: 'change',
+      changes: { status: 'declined', acceptedAt: null },
+      message: { action: 'no', statusAfter: 'declined', body: 'Ble syk' },
+    });
+  });
+
+  it('Declined + yes (story 3.3, FR-14): Accepted with a new accepted_at = now, and a message', () => {
+    expect(transition(withStatus('declined'), { action: 'yes' }, ola, [], NOW)).toEqual({
+      kind: 'change',
+      changes: { status: 'accepted', acceptedAt: NOW },
+      message: { action: 'yes', statusAfter: 'accepted', body: null },
+    });
+  });
+
+  it('a repeat no on a Declined task is a no-op, as a repeat yes is', () => {
+    expect(transition(withStatus('declined'), { action: 'no' }, ola, [], NOW)).toEqual({ kind: 'noop' });
+  });
+
   it('a repeat answer without a message is a no-op; with one it writes only the message', () => {
     expect(transition(acceptedByA, { action: 'yes' }, ola, [], NOW)).toEqual({ kind: 'noop' });
     expect(transition(acceptedByA, { action: 'yes', message: '   ' }, ola, [], NOW)).toEqual({ kind: 'noop' });
@@ -145,9 +171,12 @@ describe('helper answers', () => {
   it.each([
     ['Open + done', 'open', 'done'],
     ['Open + cantDo', 'open', 'cantDo'],
-    ['Declined + yes', 'declined', 'yes'],
-    ['Accepted + no', 'accepted', 'no'],
+    ['Declined + done', 'declined', 'done'],
+    ['Declined + cantDo', 'declined', 'cantDo'],
     ['Done + cantDo', 'done', 'cantDo'],
+    ['Done + no', 'done', 'no'],
+    ['Can’t be done + yes', 'cant_do', 'yes'],
+    ['Can’t be done + no', 'cant_do', 'no'],
     ['Can’t be done + done', 'cant_do', 'done'],
     ['Done + yes', 'done', 'yes'],
   ] as const)('refuses %s', (_label, status, action) => {
@@ -208,6 +237,16 @@ describe('allowedHelperActions', () => {
     expect(allowedHelperActions({ status: 'accepted' })).toEqual(['done', 'cantDo']);
     for (const status of ['unassigned', 'declined', 'done', 'cant_do'] as const) {
       expect(allowedHelperActions({ status })).toEqual([]);
+    }
+  });
+});
+
+describe('changeAnswerAction (story 3.3)', () => {
+  it('offers no on an Accepted task and yes on a Declined one, and nothing otherwise', () => {
+    expect(changeAnswerAction({ status: 'accepted' })).toBe('no');
+    expect(changeAnswerAction({ status: 'declined' })).toBe('yes');
+    for (const status of ['unassigned', 'open', 'done', 'cant_do'] as const) {
+      expect(changeAnswerAction({ status })).toBeNull();
     }
   });
 });
