@@ -2,7 +2,7 @@
 title: "PRD: MasterPlan"
 status: final
 created: 2026-10-19
-updated: 2026-11-17
+updated: 2026-12-08
 ---
 
 # PRD: MasterPlan
@@ -160,6 +160,7 @@ The AI drafts the plan from the template fields, and the organizer edits it free
 The system can produce a plan draft for an event from the template fields: a list of tasks, each with a title and a deadline. Drafted tasks are Unassigned.
 - Every drafted task has a title and a deadline on or before the event date.
 - Any deadline earlier than today is set to today. This applies to AI plans and template plans alike, and does not make a plan invalid.
+- **Delivered scope (changed 2026-12-08, see §8 → Cuts for the delivery):** the AI chain is built and tested: the request without helper data (NFR-3), the mock plan when no key is set (FR-23), validation of every plan, the template fallback (FR-6) and the 30-second limit (NFR-6). The examiner runs the app in test mode without a key, so this is the path that is graded. The connection to a real language model (Story 2.2) is not built: it costs money. It can be added later through the existing provider interface (`PlanProvider` in `src/ai/index.ts`) with one new file, without changing the chain.
 
 #### FR-6: Template fallback · Must
 If the AI call fails, times out or returns an invalid plan, the system uses the template's default plan and tells the organizer.
@@ -334,18 +335,18 @@ The delivery is the source code plus a `Dockerfile`. The examiner can build and 
 - **NFR-1 Mobile helper page:** the helper page and the reminder link work on phone screens from 360 px wide, with no sideways scrolling and easy-to-tap buttons.
 - **NFR-2 Security:** helper links follow FR-12. Passwords are stored only as salted hashes. Organizer pages require login (FR-1, FR-2).
 - **NFR-3 Privacy:** the app stores only what the core loop needs: organizer account, event fields, helper emails, tasks and messages. Only the template fields are sent to the AI, never helper emails.
-- **NFR-4 Near-zero running costs:** hosting, database and email use free services at course-project volume. The only paid service is the AI plan draft, capped by prepaid credit and a spend limit of at most $5. Everything works without any of them in test mode, and the API is never called for helpers or by the examiner.
+- **NFR-4 Near-zero running costs:** hosting, database and email use free services at course-project volume. The only paid service is the AI plan draft, capped by prepaid credit and a spend limit of at most $5. Everything works without any of them in test mode, and the API is never called for helpers or by the examiner. (The cap belongs to Story 2.2 and is cut with it on 2026-12-08: the delivered app calls no paid service, see §8.)
 - **NFR-5 Simplicity:** one web app with one database. Reminders use the simplest scheduler that meets FR-17.
 - **NFR-6 AI response time:** if the plan draft takes too long, the template fallback is used (FR-6). [ASSUMPTION: the limit is 30 seconds.]
 - **NFR-7 Respect:** reminders are respectful and direct, the way a good manager speaks to a team member. They never manipulate or guilt-trip, and use no humor, which could read as passive-aggressive. The organizer can edit or override every plan draft (FR-7).
-- **NFR-8 Deployable for the friends test (optional):** the app can be deployed to a free hosting service, so helpers can open links on their phones. With test mode off, it sends real email through a free email service. The architecture step chooses the services. Hosting is not a course requirement (the delivery is the code and a Dockerfile, FR-33), so deployment is the first thing cut if it causes problems (§8).
+- **NFR-8 Deployable for the friends test (optional):** the app can be deployed to a free hosting service, so helpers can open links on their phones. With test mode off, it sends real email through a free email service. The architecture step chooses the services. Hosting is not a course requirement (the delivery is the code and a Dockerfile, FR-33), so deployment is the first thing cut if it causes problems (§8). (Cut on 2026-12-08, see §8.)
 - **NFR-9 Language:** the user interface and all emails are in Norwegian. English UI text in this PRD shows the meaning, not the final wording.
 
 ## 8. Scope
 
 **Deadlines:** The reflection assignment is due 15 December 2026. The examiner has not given a delivery date for the application, so it is assumed to be 15 December 2026 at the latest. The internal deadline for the application is 1 December 2026. Changed 2026-11-17: these replace the earlier deadlines (design part 12 November, application 14 November 2026), so the design part no longer has a deadline of its own (see `docs/ki-logg.md`).
 
-**Must (the core loop for the friends test):** FR-1 to FR-9, FR-10 (copy link), FR-11 to FR-13, FR-15 to FR-25, FR-26 (Send due reminders now), FR-27, FR-28, FR-33. With these, Kari can plan an event with the AI, assign tasks and paste links into a chat. Helpers get fixed-text email reminders. Kari sees answers, Done, Can't be done and Needs a helper on her event view. The examiner can run everything without keys from the Docker container, including reminders through the test inbox. The AI plan draft and the reminder are must-work items 3 and 6 in the brief, and are never cut.
+**Must (the core loop for the friends test):** FR-1 to FR-9, FR-10 (copy link), FR-11 to FR-13, FR-15 to FR-25, FR-26 (Send due reminders now), FR-27, FR-28, FR-33. With these, Kari can plan an event with the AI, assign tasks and paste links into a chat. Helpers get fixed-text email reminders. Kari sees answers, Done, Can't be done and Needs a helper on her event view. The examiner can run everything without keys from the Docker container, including reminders through the test inbox. The AI plan draft and the reminder are must-work items 3 and 6 in the brief. The reminder is built in full. The AI plan draft is built as the AI chain with the mock, validation and template fallback; only the connection to a real language model (Story 2.2) is cut for the delivery (changed 2026-12-08, see Cuts for the delivery below; it said «never cut» before).
 
 **Should, built in this order if time allows:**
 1. Change the answer (FR-14), right after the reminders. Moved up from 5th place on 2026-11-06, because the brief's success criterion 3 asks for it (see `docs/ki-logg.md`).
@@ -360,6 +361,12 @@ The delivery is the source code plus a `Dockerfile`. The examiner can build and 
 
 **Hosting (NFR-8).** Hosting is not required for the delivery. Deployment for the friends test stays planned, but if it causes problems it is cut first, before any FR. Without it, the friends test can run on a laptop on the same network, or is dropped and reported as such.
 
+**Cuts for the delivery (decided 2026-12-08).** These are left out of the delivered version, with the reason for each:
+- **Real AI plan draft (Story 2.2) and NFR-4.** The owner does not want to spend money on the API. The examiner runs the app in test mode without a key (FR-23), where the mock plan, validation and template fallback are built and tested (Story 2.1). A real provider can be connected later through `PlanProvider` in `src/ai/index.ts`. The $5 cap (NFR-4) only matters with a key, so it is cut with the story.
+- **Deployment (Story 1.7, NFR-8) and real email through Gmail (Story 3.2).** Hosting is not a course requirement; the delivery is the code and the Dockerfile (FR-33). Real email is only needed on a deployed app, so it goes with the deployment, as planned on 2026-11-07. In test mode every email lands in the test inbox.
+- **All of Epic 4 (Should): FR-10 email, the other FR-26 controls, FR-30, FR-31, FR-29, FR-32.** The time went to the UX design (Story 5.1) and to FR-14 (Story 3.3), which the cut list kept to the last. The cut list is applied in full.
+- **The friends test (§9, SM-1 to SM-5).** It needs a deployed app or real helpers on a shared network, and no time was left for it. It is reported as not run in the reflection report.
+
 **Stage 2, in priority order:** evaluations with an AI summary; a minimum anonymized experience bank; helper login; calendar export (.ics); guest list with idea suggestions and comments; AI-written reminders, clearly marked as written by AI.
 
 **Out of scope:** native mobile app, professional planners, everyday task management, budget, cost-splitting and RSVP, voting and visual boards, SMS reminders, two-way chat integration, any paid service other than the capped AI API (NFR-4).
@@ -368,7 +375,7 @@ The delivery is the source code plus a `Dockerfile`. The examiner can build and 
 
 **Functional.** Every Must FR, and every Should FR that is built, has at least one automated test in the traceability table, and `npm test` passes. This covers the brief's eight functional criteria.
 
-**Product.** Before the deadline, 2–3 friends act as helpers in a realistic test event on the deployed app (NFR-8, optional; see §8 if hosting is cut). Test tasks get short deadlines, so the 3-day rules apply during the test.
+**Product.** Before the deadline, 2–3 friends act as helpers in a realistic test event on the deployed app (NFR-8, optional; see §8 if hosting is cut). Test tasks get short deadlines, so the 3-day rules apply during the test. (Not run: cut on 2026-12-08, see §8.)
 - **SM-1:** no task is silently forgotten. Every task ends Done, Declined or Can't be done, and the organizer sees each of these.
 - **SM-2:** at least 80% of tasks get a yes or no within 3 days.
 - **SM-3:** at least 80% of Accepted tasks are Done by their deadline.

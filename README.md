@@ -130,12 +130,13 @@ Tallene under stemmer på dagen testdataene lages, og før du har endret noe. En
 
 ## Kjente begrensninger
 
-- Ingen ekte AI ennå: appen lager alltid en testplan fra malen og sier det etter at arrangementet er opprettet. Tilkoblingen til Anthropic kommer i Story 2.2, og knappen «Simuler AI-feil» i Story 4.2.
-- Ingen ekte e-post: i testmodus havner påminnelsene i testinnboksen. Med `TEST_MODE=false` og `MAIL_TRANSPORT=disabled` sendes ingen påminnelser, og de blir heller ikke registrert som sendt. Gmail og den automatiske daglige sjekken (`POST /internal/reminders/run` med `CRON_SECRET`) kommer i Story 3.2, som bare trengs ved publisering.
+Disse delene er kuttet for leveringen 2026-12-08. Begrunnelsen står i [PRD §8 → Cuts for the delivery](.docs/planning-artifacts/prds/prd-MasterPlan-2026-10-19/prd.md).
+
+- **Ingen ekte AI (Story 2.2 er kuttet).** Ekte AI koster penger, og sensor kjører appen i testmodus uten nøkkel. AI-kjeden er bygget og testet (Story 2.1): forespørselen uten hjelperdata, testplanen fra malen når ingen nøkkel er satt, validering av hver plan, malens plan som reserve og grensen på 30 sekunder. Appen sier fra etter at arrangementet er opprettet. En ekte leverandør kan kobles på senere gjennom `PlanProvider` i `src/ai/index.ts`, med én ny fil. Kostnadstaket (NFR-4) hører til Story 2.2 og er kuttet med den.
+- **Ingen publisering og ingen ekte e-post (Story 1.7 og 3.2 er kuttet).** Leveransen er koden og `Dockerfile`. I testmodus havner påminnelsene i testinnboksen. Med `TEST_MODE=false` og `MAIL_TRANSPORT=disabled` sendes ingen påminnelser, og de blir heller ikke registrert som sendt. Gmail og den automatiske daglige sjekken (`POST /internal/reminders/run` med `CRON_SECRET`) er ikke bygget.
+- **Vennetesten er ikke gjennomført.** Den krever en publisert app eller ekte hjelpere på samme nett. Produktmålene i briefen er derfor ikke målt.
 - Påminnelsene sjekkes bare når noen klikker **Send påminnelser nå**. En sjekk sender alle påminnelser som har forfalt, også for frister som har gått ut, så den første sjekken etter en lang pause kan sende mange på én gang (se `.docs/implementation-artifacts/deferred-work.md`).
-- Hjelperlenker deles bare ved å kopiere dem. E-post med lenken kommer i Story 4.1.
-- Hjelperen kan ikke endre et ja til nei (eller omvendt), og arrangøren kan ikke åpne en oppgave på nytt for samme hjelper ennå.
-- Arrangementer kan ikke endres eller slettes, og hjelpere kan ikke fjernes ennå.
+- **Epic 4 er kuttet:** hjelperlenker deles bare ved å kopiere dem (e-post med lenken, Story 4.1). Det finnes ingen knapp for «Simuler AI-feil» eller andre testkontroller enn **Send påminnelser nå** (Story 4.2). Hjelpere kan ikke rettes eller fjernes (Story 4.3). Arrangøren kan ikke angre eller åpne en ferdig oppgave på nytt (Story 4.4). Arrangementer kan ikke endres eller slettes (Story 4.5).
 - Sidene oppdateres ikke av seg selv. Last siden på nytt for å se nye svar.
 - Ingen CSRF-tokens eller begrensning på innloggingsforsøk (lav risiko i et kursprosjekt med `sameSite: 'lax'`-informasjonskapsler).
 - Appen er ikke publisert på nett ennå (Story 1.7, valgfri).
@@ -195,6 +196,7 @@ Avhengighetene går én vei, `routes → services → domain`, som beskrevet i a
 - [PRD](.docs/planning-artifacts/prds/prd-MasterPlan-2026-10-19/prd.md)
 - [Arkitektur](.docs/planning-artifacts/architecture/architecture-MasterPlan-2026-10-24/ARCHITECTURE-SPINE.md), med [forklaring](.docs/planning-artifacts/architecture/architecture-MasterPlan-2026-10-24/architecture-explained.md)
 - [Epics og stories](.docs/planning-artifacts/epics.md)
+- **Brainstorming og research** før brief-en (september 2026): research om eksisterende verktøy, AI-trender og klager fra brukere står i [addendumet til brief-en](.docs/planning-artifacts/briefs/brief-MasterPlan-2026-09-25/addendum.md) under «Competitive landscape», med kilder. Idémyldringen og valgene som ble tatt (målgruppe, AI-alternativer, tone og kuttede idéer) står i [beslutningsloggen fra brief-økten](.docs/planning-artifacts/briefs/brief-MasterPlan-2026-09-25/.memlog.md). PRD-, arkitektur- og UX-mappene har tilsvarende `.memlog.md`.
 
 **Implementasjon (`.docs/implementation-artifacts/`):**
 

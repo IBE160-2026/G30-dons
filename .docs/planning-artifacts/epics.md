@@ -15,7 +15,7 @@ inputDocuments:
 
 ## Overview
 
-This document breaks the MasterPlan v1 PRD and the architecture spine down into implementable stories. The UX design is in `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/` (`DESIGN.md` for the look, `EXPERIENCE.md` for the behaviour, 2026-11-10); it replaces the UX notes in the PRD addendum and is built by Story 5.1. The application has an internal deadline of 1 December 2026 and is delivered by 15 December 2026 at the latest (changed 2026-11-17; the design part no longer has its own deadline). Story 5.1 is built next, before Story 3.3 (decided 2026-11-10, see `docs/ki-logg.md`). Must stories come first in build order. Should stories follow in the PRD §8 cut-list order, so they can be dropped from the end. The AI plan draft (Epic 2) and the fixed-text reminders (Epic 3) are Must and are never cut. Story 3.3 (changing an answer, FR14) is Should, but it is built right after Story 3.1 and before Epic 4, because the brief's success criterion 3 asks for it (moved out of Story 4.4 on 2026-11-06, see `docs/ki-logg.md`). Story 3.2 (real email through the Gmail API) is only needed when the app is deployed, so it is built after Story 3.3 and is deferred or cut together with Story 1.7 (2026-11-07). The reminders themselves are covered by Story 3.1 in test mode. Each story creates only the tables and migrations it needs (AD-14): organizers in 1.1, events and tasks in 1.2, helpers and event_helpers in 1.3, messages in 1.4, and reminders_sent and outbox_emails in 3.1.
+This document breaks the MasterPlan v1 PRD and the architecture spine down into implementable stories. The UX design is in `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/` (`DESIGN.md` for the look, `EXPERIENCE.md` for the behaviour, 2026-11-10); it replaces the UX notes in the PRD addendum and is built by Story 5.1. The application has an internal deadline of 1 December 2026 and is delivered by 15 December 2026 at the latest (changed 2026-11-17; the design part no longer has its own deadline). Story 5.1 is built next, before Story 3.3 (decided 2026-11-10, see `docs/ki-logg.md`). Must stories come first in build order. Should stories follow in the PRD §8 cut-list order, so they can be dropped from the end. The AI plan draft (Epic 2) and the fixed-text reminders (Epic 3) are Must. The reminders are built in full; for the AI plan draft, the mock, validation and fallback are built (Story 2.1), and the real API (Story 2.2) is cut for the delivery (changed 2026-12-08; it said «never cut» before). Cut for the delivery on 2026-12-08, with reasons in PRD §8 → Cuts for the delivery: Story 1.7, Story 2.2, Story 3.2, all of Epic 4 and the friends test. Story 3.3 (changing an answer, FR14) is Should, but it is built right after Story 3.1 and before Epic 4, because the brief's success criterion 3 asks for it (moved out of Story 4.4 on 2026-11-06, see `docs/ki-logg.md`). Story 3.2 (real email through the Gmail API) is only needed when the app is deployed, so it is built after Story 3.3 and is deferred or cut together with Story 1.7 (2026-11-07). The reminders themselves are covered by Story 3.1 in test mode. Each story creates only the tables and migrations it needs (AD-14): organizers in 1.1, events and tasks in 1.2, helpers and event_helpers in 1.3, messages in 1.4, and reminders_sent and outbox_emails in 3.1.
 
 ## Requirements Inventory
 
@@ -146,6 +146,7 @@ Kari logs in, creates events from templates, using each template's plan as the p
 ### Epic 2: The AI drafts the plan
 Kari describes her event, and the AI drafts the task list, falling back to the template's plan when it fails. It is built with the mock first, and the real Anthropic API is connected last, with the $5 cap.
 **FRs covered:** FR5, FR6 (AI fallback), FR23 (mock AI). NFR3 (privacy notice), NFR4, NFR6.
+*Cut for the delivery (2026-12-08): Story 2.2 and NFR4. The AI chain with mock and fallback (Story 2.1) is what the examiner runs; see PRD §8.*
 
 ### Epic 3: Reminders keep helpers on track (Must)
 Helpers get one fixed-text reminder email per yes at the right time. In test mode every email goes to the test inbox, and the examiner can trigger reminders with **Send due reminders now**. When deployed, email goes through the Gmail API. `MAIL_TRANSPORT=disabled` is only an emergency fallback.
@@ -159,6 +160,7 @@ Kari and Ola get the redesigned pages from the UX design: a calm, warm look with
 ### Epic 4: More control for Kari (Should, cut from the end)
 These are conveniences built in cut-list order: sending links by email, the other test-mode controls, correcting or removing helpers, undo and reopen, and editing or deleting events.
 **FRs covered:** FR10 (email), FR26 (other controls), FR30, FR31, FR29, FR32.
+*Cut for the delivery (2026-12-08): the whole epic, see PRD §8.*
 
 ## Epic 1: Kari plans with templates and Ola answers by link (first deployable version)
 
@@ -396,6 +398,8 @@ So that I can see the whole loop in a few minutes without keys or accounts.
 
 *Cut note: hosting is not a course requirement; the delivery is the code and the Dockerfile (FR33, Story 1.6). If this story causes problems, it is the first thing cut, before any FR. The friends test then runs on a laptop on the same network, or is dropped and reported as such. Story 3.2 (real email) is only needed for a deployed app, so it is deferred or cut together with this story.*
 
+*Cut for the delivery (2026-12-08): not built. The friends test is cut with it. See PRD §8.*
+
 As the developer,
 I want the app running on free hosting,
 So that my friends can open helper links on their phones and start testing.
@@ -468,6 +472,8 @@ So that the plan fits my event, not just the template.
 **And** unit tests cover every validation rule and the fallback, using a fake provider and no network
 
 ### Story 2.2: Connect the Anthropic API with a spending cap
+
+*Cut for the delivery (2026-12-08): the owner does not want to spend money on the API, and the examiner runs without a key. The AI chain from Story 2.1 (mock, validation, fallback, time limit) is built and tested, and this story would only add `ai/anthropic.ts` behind `PlanProvider`. NFR4 is cut with it. See PRD §8.*
 
 As the developer,
 I want real AI drafts on the deployed app, at a guaranteed maximum cost,
@@ -592,6 +598,8 @@ So that a change of plans is visible to Kari instead of a task silently stalling
 
 *Order and cut note: this story is built after Story 3.3. The brief's Must requirement for reminders is covered by Story 3.1 in test mode. Real email is only needed when the app is deployed, so this story belongs with Story 1.7 and is deferred or cut together with it (changed on 2026-11-07, see `docs/ki-logg.md`). For the same reason it also holds the cron route and `CRON_SECRET`, moved here from Story 3.1 on 2026-11-07.*
 
+*Cut for the delivery (2026-12-08), together with Story 1.7. See PRD §8.*
+
 As the developer,
 I want the deployed app to send real email from the dedicated MasterPlan Gmail account,
 So that my friends get reminders during the test.
@@ -630,6 +638,8 @@ So that my friends get reminders during the test.
 ## Epic 4: More control for Kari (Should, cut from the end)
 
 These are conveniences, built in the PRD's Should order. If time runs out, drop them from the last story backwards.
+
+*Cut for the delivery (2026-12-08): every story in this epic. The time went to the UX design (Story 5.1) and to FR14 (Story 3.3), which the cut list kept to the last. See PRD §8 → Cuts for the delivery.*
 
 ### Story 4.1: Send helper links by email
 
