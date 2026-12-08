@@ -124,7 +124,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-4 | Flere arrangementer samtidig, én fane hver | `tests/events.test.ts` | |
 | FR-5 | Plan med frister (AI-utkast, mock eller mal) | `tests/plan.test.ts`, `tests/draftPlan.test.ts`, `tests/events.test.ts` | Hver plan går gjennom `domain/plan.ts`; frister før i dag settes til i dag. AI-veien testes med en falsk leverandør; den ekte leverandøren kommer i Story 2.2. |
 | FR-6 | Malens standardplan som fallback | `tests/plan.test.ts`, `tests/draftPlan.test.ts`, `tests/events.test.ts` | Malene valideres ved oppstart. Feil, tidsavbrudd, ugyldig plan og tvunget feil gir malens plan med varsel. |
-| FR-7 | Redigere planen | `tests/events.test.ts`, `tests/helperPage.test.ts` | Legge til, endre, slette; endring av akseptert oppgave merkes (AD-13). Påminnelser kommer i Epic 3. |
+| FR-7 | Redigere planen | `tests/events.test.ts`, `tests/helperPage.test.ts` | Legge til, endre, slette; endring av akseptert oppgave merkes (AD-13). |
 | FR-8 | Legge til hjelpere på e-post | `tests/helpers.test.ts` | Maks fem; samme e-post gir samme hjelper og lenke. |
 | FR-9 | Tildele oppgave | `tests/helpers.test.ts`, `tests/taskRules.test.ts` | |
 | FR-10 | Kopiere hjelperlenken | `tests/helpers.test.ts` + **manuell** | Testen sjekker knappen, `copy.js` og den skrivebeskyttede lenken. **Manuell:** klikk «Kopier lenke» i en nettleser, lim inn, og sjekk at hele lenken kom med. **Testet manuelt 2026-10-28** etter endringen av `copy.js` i `261b8d6`: lenken kopieres riktig. E-post kommer i Epic 3. |
@@ -153,11 +153,13 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | NFR-6 | Tidsgrense for AI-utkastet | `tests/draftPlan.test.ts` | 30 s med falske timere; forespørselen avbrytes og malens plan brukes. |
 | NFR-7 | Respektfulle påminnelser | `tests/mailTexts.test.ts` | Fast tekst uten utropstegn eller humor. |
 
-### Ikke bygget ennå
+### Kuttet for leveringen (2026-12-08)
 
-| Krav | Kommer i |
-|---|---|
-| FR-5 (ekte AI-utkast fra Anthropic), NFR-4 (kostnadstak) | Story 2.2 |
-| Ekte e-post gjennom Gmail, den daglige sjekken med cron og `CRON_SECRET` (NFR-8) | Story 3.2 (bare ved publisering) |
-| FR-10 (e-post med hjelperlenken), FR-26 (de andre testkontrollene) | Story 4.1, 4.2 |
-| FR-29, FR-30, FR-31, FR-32 | Epic 4 |
+Begrunnelsen står i PRD §8 → Cuts for the delivery.
+
+| Krav | Story | Merknad |
+|---|---|---|
+| FR-5 (ekte AI-utkast fra Anthropic), NFR-4 (kostnadstak) | Story 2.2 | AI-kjeden med mock, validering og fallback er bygget og testet (Story 2.1, se FR-5 og FR-6 over). |
+| Publisering og ekte e-post gjennom Gmail, den daglige sjekken med cron og `CRON_SECRET` (NFR-8) | Story 1.7, 3.2 | Påminnelsene er bygget og testet i testmodus (Story 3.1). |
+| FR-10 (e-post med hjelperlenken), FR-26 (de andre testkontrollene), FR-30, FR-31, FR-29, FR-32 | Epic 4 | Should; kuttlista er brukt fullt ut. |
+| Vennetesten (produktmålene SM-1 til SM-5) | – | Ikke gjennomført. |
