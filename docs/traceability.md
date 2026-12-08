@@ -66,7 +66,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-2-1-ai-plan-dra
 
 ## Story → akseptansekriterier → kode → tester (Epic 3)
 
-Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-3-1-reminders-and-the-test-inbox.md`. Tidsregelen testes med simulert tid: ja-et gis ved den faste testklokka, og sjekken kjøres ved bestemte senere tidspunkter. Gmail og cron-ruten med `CRON_SECRET` hører til Story 3.2.
+Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-3-1-reminders-and-the-test-inbox.md` og `spec-3-3-ola-changes-his-answer.md`. Tidsregelen testes med simulert tid: ja-et gis ved den faste testklokka, og sjekken kjøres ved bestemte senere tidspunkter. Gmail og cron-ruten med `CRON_SECRET` hører til Story 3.2.
 
 | Story | Akseptansekriterium | Kode | Tester | Dekning |
 |---|---|---|---|---|
@@ -79,6 +79,11 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-3-1-reminders-a
 | 3.1 | Rett etter seed sender sjekken 12 påminnelser (2 i Bryllupet, 10 i Utdrikningslaget), og en ny sjekk sender 0 (FR25, FR17) | `seed/fixture.ts` (`EXPECTED_REMINDERS_DUE`), `docs/fixtures.md` | `seedReminders.test.ts` | ✅ |
 | 3.1 | I Docker-containeren med `--env-file .env.example`: logg inn som Kari, klikk **Send påminnelser nå**, og 12 påminnelser vises i testinnboksen uten nøkler eller nett (FR33, FR24, AD-17) | Ingen ny kode; testinnboksen følger med `TEST_MODE=true` | **manuell** | ✅ **Testet manuelt 2026-11-10** etter merge av PR #7 (før det kjørte ikke Docker Desktop): 12 påminnelser i testinnboksen, ingen nye ved nytt klikk, og påminnelseslenken med **Ferdig** virker. Ingen avvik. Fremgangsmåte: steg 1–5 i «Kjør med Docker» i `README.md`. |
 | 3.1 | Ingen test åpner en nettverksforbindelse; `npm test`, `npm run typecheck` og `npm run lint` er grønne (FR27) | `services/reminders.ts` (`send` er en parameter) | alle | ✅ |
+| 3.3 | Godtatt + **Nei** gir Avslått, tømmer `accepted_at` og skriver én melding; Kari ser et nytt svar og oppgaven i «Trenger deg nå» (FR14, AD-2, AD-11) | `domain/taskRules.ts` | `taskRules.test.ts`, `helperPage.test.ts` | ✅ |
+| 3.3 | Avslått + **Ja** gir Godtatt med ny `accepted_at`, og `reminders.run` sender en ny påminnelse for det nye ja-et (FR14, FR17, AD-7) | `domain/taskRules.ts` | `taskRules.test.ts`, `helperPage.test.ts`, `reminders.test.ts` | ✅ |
+| 3.3 | Samme svar igjen uten melding endrer ingenting; en utdatert side (oppgaven gitt til en annen), Ferdig og Kan ikke gjøres avvises med «Oppgaven er endret …» (FR12, AD-6) | `domain/taskRules.ts`, `routes/helper.ts` | `taskRules.test.ts`, `helperPage.test.ts` | ✅ |
+| 3.3 | Godtatte og avslåtte kort har «Ombestemt deg? Endre svaret» med det andre svaret og valgfri melding; åpne, ferdige og kan ikke gjøres-kort og påminnelsesvisningen har den ikke (FR14, FR18, NFR1) | `services/helpers.ts` (`changeAction`), `views/helper.ejs` | `helperPage.test.ts` | ⚠️ Innholdet testes. **Manuell:** 360 px og tastatur gjenstår. |
+| 3.3 | Takketeksten etter et svar bruker arrangørens navn fra databasen, oppgavens tittel og statusen nå; ukjent eller andres oppgave i `?svar=` gir ingen melding, og GET skriver aldri | `routes/helper.ts` (`noticeOf`, `ANSWERED_TEXTS`), `routes/paths.ts` (`helperAnswered`) | `helperPage.test.ts` | ✅ Testet med en arrangør som heter Mona. |
 
 ## Story → akseptansekriterier → kode → tester (Epic 5)
 
@@ -125,6 +130,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-11 | Tildele på nytt | `tests/helpers.test.ts`, `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Den gamle hjelperens side viser ikke lenger oppgaven. |
 | FR-12 | Tilgang med lenke | `tests/helperPage.test.ts`, `tests/helpers.test.ts`, `tests/seed.test.ts` | GET endrer aldri data, heller ikke påminnelsesvisningen; ugyldige lenker viser ingenting; 24 tilfeldige byte. |
 | FR-13 | Svare ja eller nei | `tests/helperPage.test.ts`, `tests/taskRules.test.ts`, `tests/summaries.test.ts` | Svaret vises som nytt svar i arrangementet. |
+| FR-14 | Endre svar | `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts` | Ja til nei og nei til ja; et nytt ja gir en ny påminnelse. Takketeksten navngir arrangøren og oppgaven. |
 | FR-15 | Ferdig eller Kan ikke gjøres | `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Også fra påminnelseslenken. |
 | FR-17 | Når påminnelsen sendes | `tests/reminderDue.test.ts`, `tests/reminders.test.ts`, `tests/seedReminders.test.ts` | 14 dager etter ja eller 3 dager før fristen; høyst én per ja; sen sjekk tar igjen det den gikk glipp av. Simulert tid. |
 | FR-18 | Innholdet i påminnelsen | `tests/mailTexts.test.ts`, `tests/reminders.test.ts`, `tests/helperPage.test.ts` | Fast tekst, én oppgave per e-post, og påminnelseslenken viser bare aksepterte oppgaver. |
@@ -153,5 +159,4 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-5 (ekte AI-utkast fra Anthropic), NFR-4 (kostnadstak) | Story 2.2 |
 | Ekte e-post gjennom Gmail, den daglige sjekken med cron og `CRON_SECRET` (NFR-8) | Story 3.2 (bare ved publisering) |
 | FR-10 (e-post med hjelperlenken), FR-26 (de andre testkontrollene) | Story 4.1, 4.2 |
-| FR-14 (endre svar) | Story 3.3 |
 | FR-29, FR-30, FR-31, FR-32 | Epic 4 |
