@@ -22,19 +22,29 @@ export interface StatusEvent {
 export const OPEN_STALE_DAYS = 7;
 /** A deadline at most this many days from today is close. */
 export const CLOSE_DEADLINE_DAYS = 3;
+/** An Open task with a close deadline needs a helper once it has waited this many Oslo calendar days. */
+export const CLOSE_DEADLINE_ANSWER_DAYS = 1;
 
 const deadlineIsClose = (task: StatusTask, today: string) => task.deadline <= addDays(today, CLOSE_DEADLINE_DAYS);
 
-/** Needs a helper: Unassigned, Declined or Can't be done; or Open for 7+ days; or Open with a close deadline. */
+/**
+ * Needs a helper: Unassigned, Declined or Can't be done; or Open for 7+ days; or Open with a close
+ * deadline and given before today; or Open with a deadline already past. A task given today waits for
+ * the new helper's answer until tomorrow, unless its deadline has passed.
+ */
 export function needsHelper(task: StatusTask, today: string): boolean {
   switch (task.status) {
     case 'unassigned':
     case 'declined':
     case 'cant_do':
       return true;
-    case 'open':
-      if (deadlineIsClose(task, today)) return true;
-      return task.assignedAt !== null && daysBetween(osloDate(task.assignedAt), today) >= OPEN_STALE_DAYS;
+    case 'open': {
+      // A deadline already past cannot wait for an answer: it would be in no card until tomorrow.
+      if (task.deadline < today) return true;
+      if (task.assignedAt === null) return deadlineIsClose(task, today);
+      const daysWaiting = daysBetween(osloDate(task.assignedAt), today);
+      return daysWaiting >= (deadlineIsClose(task, today) ? CLOSE_DEADLINE_ANSWER_DAYS : OPEN_STALE_DAYS);
+    }
     default:
       return false;
   }

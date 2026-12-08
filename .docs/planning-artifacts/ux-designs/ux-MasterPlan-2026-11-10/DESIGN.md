@@ -3,7 +3,7 @@ name: MasterPlan · Porselen
 description: Calm, warm and slightly old-fashioned visual identity for MasterPlan — ivory, navy and porcelain blue with brass details, like a cosy home with blue-and-white china.
 status: final
 created: 2026-11-10
-updated: 2026-11-10
+updated: 2026-11-17
 sources:
   - .docs/planning-artifacts/briefs/brief-MasterPlan-2026-09-25/brief.md
   - .docs/planning-artifacts/briefs/brief-MasterPlan-2026-09-25/addendum.md
@@ -106,6 +106,8 @@ spacing:
   margin-mobile: 16px
   card-gap: 18px
   plain-max: 420px
+  form-max: 560px
+  helper-max: 640px
   breakpoint: 860px
   touch-min: 48px
 components:
@@ -241,8 +243,8 @@ Group labels and day names are in `{colors.muted}`. Fallbacks: Georgia for Lora,
 
 ## Layout & Spacing
 
-- Organizer pages: a centered column up to `{spacing.page-max}`. The event view has a main column and a `{spacing.side-column}` side column (helpers and messages), which stacks under the main column below `{spacing.breakpoint}`.
-- Helper pages are a single column designed for 360 px, with `{spacing.margin-mobile}` side margins and no sideways scrolling.
+- Organizer pages: a centered column up to `{spacing.page-max}`. The event view has a main column and a `{spacing.side-column}` side column (helpers and messages), which stacks under the main column below `{spacing.breakpoint}`. Form pages such as «Nytt arrangement» are a centered card at most `{spacing.form-max}` wide.
+- Helper pages are a single column designed for 360 px, with `{spacing.margin-mobile}` side margins and no sideways scrolling, and at most `{spacing.helper-max}` wide on a larger screen.
 - Spacing follows a 4 px base (`{spacing.1}`–`{spacing.6}`). Cards are `{spacing.card-gap}` apart; rows inside cards are separated by a 1 px `{colors.line}` rule, not by boxes.
 - Generous air is part of the calm. When a surface feels crowded, hide detail behind a disclosure rather than shrinking type.
 
@@ -279,6 +281,8 @@ Organizer pages:
 - **Cards:** `{components.card}`. Event and summary cards on the overview and the event view use `{components.card-framed}`: a fine inner rule like an old print frame, and a small brass ❧ in the top-right corner. The «Trenger deg nå» card uses `{components.card-action}` with a terracotta left edge.
 - **Progress bar:** dark beige fill on a `{colors.line}` track, always next to the same number in text («15 av 23 ferdig»).
 - **Helper card:** a round `{components.avatar}` with the first letter in Lora, the name, a one-line summary («5 oppgaver · 1 haster») and a secondary «Kopier lenke» button. The raw URL is not shown, except in the no-JavaScript fallback described in `EXPERIENCE.md` → Component Patterns.
+- **Collapsible card:** `{components.card}` whose summary row is the card heading: the title in Lora, the counts in `{typography.meta}` and `{colors.muted}`, and a navy ▸ on the right that turns down when open. The ▸ is decorative and hidden from screen readers. The whole summary row is the target, at least 40 px high, with the same focus ring as inputs.
+- **Done row:** one line in `{typography.meta}`: the title in `{colors.muted}`, a `{components.pill-on-track}` pill «Ferdig · ‹hjelper›», «Frist ‹dato›» and a quiet «Endre».
 - **Edit box:** an inline panel in `{colors.soft}` that opens under one task row with title, deadline, helper, «Lagre», «Avbryt», «Marker som ferdig» (secondary) and «Slett oppgaven» (danger).
 
 Helper pages:
@@ -288,6 +292,7 @@ Helper pages:
   - *Title and deadline:* the title in `{typography.task-title}`, the deadline in `{typography.meta}` and `{colors.muted}`.
   - *Answer buttons:* «Ja, jeg tar den» is `{components.button-primary}` and «Nei» `{components.button-secondary}`, side by side at full width and `{spacing.touch-min}` high.
   - *Accepted:* no frame, an in-progress pill «Du har sagt ja», and «Ferdig» / «Kan ikke gjøres» in the same two button styles.
+  - *Done:* a small card at the end of the event, without frame or buttons: the title in `{typography.meta}` and `{colors.muted}`, a `{components.pill-on-track}` pill «Ferdig» and «Frist ‹dato›».
 - **Answer banner:** «N oppgaver venter på svaret ditt» in `{colors.urgent}` on `{colors.urgent-bg}`, `{typography.body-strong}`, `{rounded.md}`, full width under the greeting.
 - **Changed marker:** «Endret etter at du svarte» on a helper task card, as a `{components.pill-waiting}` pill above the title.
 

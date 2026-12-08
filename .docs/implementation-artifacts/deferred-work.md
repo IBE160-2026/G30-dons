@@ -18,6 +18,7 @@ The two Story 1.1 items that belong to Story 1.7 (foreign keys on Turso, HTTPS w
   summary: Run the manual browser check of **Kopier lenke** (clipboard write, "Kopiert!" label, select-field fallback) before Story 1.3 is accepted, or add a DOM test environment.
   evidence: The automated tests only check that `copy.js` is served and contains the expected strings; the repo has no jsdom/happy-dom or browser runner.
   status: Clipboard write checked manually in a browser on 2026-10-28, after the `copy.js` change in `261b8d6`: the link is copied correctly (recorded in `docs/traceability.md`). The "Kopiert!" label and the select-field fallback were not part of that check.
+  update 2026-12-08: Story 5.1 replaced the «Kopiert!» label with the «Lenken er kopiert» line in `role="status"` (D6) and added `public/submit-once.js` (D1). Both are still checked only as source text; see the Story 5.1 code review entry below.
 
 - source_spec: `.docs/implementation-artifacts/spec-2-1-ai-plan-draft-with-mock-and-fallback.md`
   summary: Store the plan source (`ai`, `mock` or `fallback`) on the event if a later story needs it, for example to show it after the flash is gone or to count fallbacks.
@@ -40,3 +41,17 @@ The next three items come from the review of the UX design «Porselen» (2026-11
 - source_spec: `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/review-rubric.md` (§4, low)
   summary: Specify the event card on Oversikt for an event whose date has passed, an event today and an event with no tasks («0 av 0 ferdig»).
   evidence: FR-21 leaves past events out of Urgent and Needs a helper, but the card text («om N dager», the progress bar) is not defined for these cases. The wording depends on the current rules in `src/services/summaries.ts` and should be decided and tested in the design story.
+
+## Deferred from: code review of spec-5-1-build-the-porselen-design (2026-12-08)
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-build-the-porselen-design.md`
+  summary: Run `public/copy.js` and `public/submit-once.js` in a DOM test environment (jsdom or happy-dom): «Lenken er kopiert» is announced after a copy, a clipboard failure opens «Vis lenken» and selects the field, and a second submit is stopped.
+  evidence: The tests only check the source text and that the files are served. Inverting the `aria-busy` check or calling `fallback` on success keeps every test green. Only the `pageshow` path of `submit-once.js` is run, with stubs in `node:vm` (`dfd335a`). The manual keyboard test in `docs/traceability.md` covers the rest. The server-side token is the real guard against duplicate events.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-build-the-porselen-design.md`
+  summary: Gather the singular/plural text into one domain helper with one test.
+  evidence: «Singular for one» is written four ways: `countText` in `src/routes/organizer/events.ts`, `waitingText` in `src/routes/helper.ts`, `days` in `src/routes/organizer/summaryText.ts`, and `numberWord` with its ternaries in `src/domain/overviewText.ts`. They agree today and each is tested, but a new rule would have to be changed in four places.
+
+- source_spec: `.docs/implementation-artifacts/spec-5-1-build-the-porselen-design.md`
+  summary: Note in spec 5.1 that the Boundaries line «no change to `domain/status.ts` rules» was renegotiated.
+  evidence: `status.ts` was changed on 2026-12-04 (`3d33fa3`) and 2026-12-08 (`4c591dd`), with the user's approval, and both are in the Spec Change Log. The Boundaries section is frozen («do not modify unless human renegotiates»), so it still says «Never», and the Code Map calls `status.ts` read only. Settle when the spec is set to done.

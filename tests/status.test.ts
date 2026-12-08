@@ -45,6 +45,22 @@ describe('needsHelper and urgent', () => {
     }
   });
 
+  it('a close deadline gives a task given today one day before it needs a helper again', () => {
+    // Kari just gave it to a new helper: it waits for the answer until tomorrow.
+    expect(needsHelper(task('open', '2026-11-02', '2026-11-01T09:00:00.000Z'), TODAY)).toBe(false);
+    expect(needsHelper(task('open', '2026-11-01', '2026-11-01T09:00:00.000Z'), TODAY)).toBe(false);
+    // Given yesterday (Oslo day) and still no answer: it needs a helper.
+    expect(needsHelper(task('open', '2026-11-02', '2026-10-31T22:59:00.000Z'), TODAY)).toBe(true);
+    // 23:30Z on 31 Oct is 00:30 on 1 Nov in Oslo: given today.
+    expect(needsHelper(task('open', '2026-11-02', '2026-10-31T23:30:00.000Z'), TODAY)).toBe(false);
+  });
+
+  it('a deadline already past needs a helper at once, even for a task given today (review of PR #10)', () => {
+    // Otherwise it would be in neither «Trenger deg nå» nor the week groups, which start today.
+    expect(needsHelper(task('open', '2026-10-31', '2026-11-01T09:00:00.000Z'), TODAY)).toBe(true);
+    expect(needsHelper(task('open', '2026-10-01', '2026-11-01T09:00:00.000Z'), TODAY)).toBe(true);
+  });
+
   it('Unassigned, Declined and Can’t be done always need a helper', () => {
     for (const status of ['unassigned', 'declined', 'cant_do'] as const) {
       for (const deadline of [FAR, '2026-11-02', '2026-10-01']) {

@@ -15,7 +15,7 @@ inputDocuments:
 
 ## Overview
 
-This document breaks the MasterPlan v1 PRD and the architecture spine down into implementable stories. The UX design is in `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/` (`DESIGN.md` for the look, `EXPERIENCE.md` for the behaviour, 2026-11-10); it replaces the UX notes in the PRD addendum and is built by Story 5.1. The design part is due 12 November 2026 and the application 14 November 2026. Story 5.1 is built next, before Story 3.3 (decided 2026-11-10, see `docs/ki-logg.md`). Must stories come first in build order. Should stories follow in the PRD §8 cut-list order, so they can be dropped from the end. The AI plan draft (Epic 2) and the fixed-text reminders (Epic 3) are Must and are never cut. Story 3.3 (changing an answer, FR14) is Should, but it is built right after Story 3.1 and before Epic 4, because the brief's success criterion 3 asks for it (moved out of Story 4.4 on 2026-11-06, see `docs/ki-logg.md`). Story 3.2 (real email through the Gmail API) is only needed when the app is deployed, so it is built after Story 3.3 and is deferred or cut together with Story 1.7 (2026-11-07). The reminders themselves are covered by Story 3.1 in test mode. Each story creates only the tables and migrations it needs (AD-14): organizers in 1.1, events and tasks in 1.2, helpers and event_helpers in 1.3, messages in 1.4, and reminders_sent and outbox_emails in 3.1.
+This document breaks the MasterPlan v1 PRD and the architecture spine down into implementable stories. The UX design is in `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/` (`DESIGN.md` for the look, `EXPERIENCE.md` for the behaviour, 2026-11-10); it replaces the UX notes in the PRD addendum and is built by Story 5.1. The application has an internal deadline of 1 December 2026 and is delivered by 15 December 2026 at the latest (changed 2026-11-17; the design part no longer has its own deadline). Story 5.1 is built next, before Story 3.3 (decided 2026-11-10, see `docs/ki-logg.md`). Must stories come first in build order. Should stories follow in the PRD §8 cut-list order, so they can be dropped from the end. The AI plan draft (Epic 2) and the fixed-text reminders (Epic 3) are Must and are never cut. Story 3.3 (changing an answer, FR14) is Should, but it is built right after Story 3.1 and before Epic 4, because the brief's success criterion 3 asks for it (moved out of Story 4.4 on 2026-11-06, see `docs/ki-logg.md`). Story 3.2 (real email through the Gmail API) is only needed when the app is deployed, so it is built after Story 3.3 and is deferred or cut together with Story 1.7 (2026-11-07). The reminders themselves are covered by Story 3.1 in test mode. Each story creates only the tables and migrations it needs (AD-14): organizers in 1.1, events and tasks in 1.2, helpers and event_helpers in 1.3, messages in 1.4, and reminders_sent and outbox_emails in 3.1.
 
 ## Requirements Inventory
 
@@ -40,9 +40,9 @@ FR16 (Must): The organizer can mark any task Done.
 FR17 (Must, moved from Should by the user on 2026-10-24, brief must-work item 6): A reminder is sent at whichever comes first: 14 days after the latest yes, or 3 days before the deadline. No reminder if the yes came after the 3-day point. At most one per yes, one email per task. Late runs catch up without duplicates. The check runs at least daily.
 FR18 (Must, moved from Should by the user on 2026-10-24): The reminder has a fixed respectful text and names one task, with a reminder link that shows only Accepted tasks. The sender is "MasterPlan på vegne av ‹organizer›", with Reply-To set to the organizer.
 FR19 (Must, moved from Should by the user on 2026-10-24): The overview shows one summary per event: On track, or the counts of Urgent tasks and tasks in Needs a helper.
-FR20 (Must): The event view shows the name, date, guest count, general information, Done "N of M", To do (Urgent and Needs a helper with the tasks listed), Timeline (days to the event and the next deadline) and Messages (New replies).
+FR20 (Must): The event view shows the name, date, days to the event, place and guest count, with the other fields one click away, plus three summaries: Needs you now (Needs a helper, then Urgent, each with its action; hidden when empty), Progress ("N of M done", the count per status, and the tasks due this week and next week, Monday to Sunday) and Messages (New replies and a preview of the newest; the full list on request). Changed with the PRD on 2026-11-10 (UX design, Story 5.1): the week groups replace "next deadline".
 FR21 (Must): Statuses are derived per the Glossary, recalculated on every page load:
-  - Open tasks need a helper after 7 days, or when the deadline is within 3 days or past.
+  - Open tasks need a helper after 7 days, when the deadline is within 3 days and the task was assigned before today (changed 2026-12-04), or when the deadline is past (changed 2026-12-08).
   - Unassigned tasks always need a helper.
   - Past events are excluded.
 FR22 (Must): Pages show the current state on every load. No real-time push.
@@ -323,7 +323,7 @@ So that nothing gets stuck without me noticing.
 **When** `domain/status.ts` evaluates them
 **Then** it derives the states exactly as in AD-3 and FR21:
 - **Urgent:** an Accepted task due within 3 days.
-- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or an Open task that was assigned 7 or more Oslo days ago or is due within 3 days or overdue.
+- **Needs a helper:** a task that is Unassigned, Declined or Can't be done, or an Open task that was assigned 7 or more Oslo days ago, or is due within 3 days and was assigned before today, or is overdue.
 - **Past events:** left out of both counts.
 - **On track:** no Urgent tasks and no tasks in Needs a helper.
 
@@ -580,6 +580,9 @@ So that a change of plans is visible to Kari instead of a task silently stalling
 **Given** the helper page
 **When** a task is Accepted or Declined
 **Then** the button for the other answer is shown with a label that makes clear it changes an earlier answer, and it is easy to tap at 360 px (NFR1, NFR9)
+**And** it follows the Porselen design from Story 5.1: a disclosure «Ombestemt deg? Endre svaret» on the card (`EXPERIENCE.md` → Helper task card) holds the other answer («Nei» on an Accepted task, «Ja, jeg tar den» on a Declined one) and the optional message. Story 5.1 left it out, because the move does not exist before this story (decided 2026-11-17)
+
+*Possible item (from Story 5.1, 2026-11-17, not yet an acceptance criterion):* the confirmation after an answer names the organizer and the task, as in `EXPERIENCE.md` → State Patterns: «Takk! Kari ser at du tar «‹oppgave›».» for yes, with matching texts for no, Done and Can't be done, instead of today's «Takk! Svaret ditt er lagret.». It needs the task in the redirect after the answer, and the helper page tests that check the notice must follow. Decide in the spec for this story whether it is included.
 **And** tapping the same answer again with no message changes nothing, as in Story 1.4
 
 **Given** Kari's overview and event view
@@ -726,7 +729,7 @@ Kari and Ola get the pages described in the UX design. No new features: the same
 
 ### Story 5.1: Build the Porselen design
 
-*Order note: built next, before Story 3.3, because the design part is due 12 November 2026 and the application 14 November 2026 (decided 2026-11-10, see `docs/ki-logg.md`). The design part is this story: done means the CSS is in use across the whole app and locked with a written rule and an automated test (the last acceptance criterion below). The UX documents are its basis. Epic 5 is a new epic instead of a story in Epics 1–4, because the work cuts across them, and renumbering would break existing references (the same reason as for Story 3.3). The three items deferred from the UX review (`deferred-work.md`, 2026-11-10) are acceptance criteria here.*
+*Order note: built next, before Story 3.3, because the design part was due 12 November 2026 (decided 2026-11-10). On 2026-11-17 the deadlines changed: the app has an internal deadline of 1 December 2026, and 5.1 stays first because it was already started (see `docs/ki-logg.md`). The design part is this story: done means the CSS is in use across the whole app and locked with a written rule and an automated test (the last acceptance criterion below). The UX documents are its basis. The spec fixes the order: tokens, fonts and components; every page uses them; locked with rule and test (these three are the design deliverable); then the restructure of the event view and the helper page; and the double-submit guard last. If time runs short, the last two move to a new story. Epic 5 is a new epic instead of a story in Epics 1–4, because the work cuts across them, and renumbering would break existing references (the same reason as for Story 3.3). The three items deferred from the UX review (`deferred-work.md`, 2026-11-10) are acceptance criteria here.*
 
 As an organizer and as a helper,
 I want MasterPlan to look calm and warm and to show me at once what needs me,
@@ -753,10 +756,12 @@ So that planning a big gathering feels manageable, and answering a task takes a 
 **When** Kari presses «Endre» on a task
 **Then** only that task opens in an edit box (`?endre=<taskId>`, works without JavaScript) with title, deadline, helper, «Lagre», «Avbryt», «Marker som ferdig» and «Slett oppgaven», and the other rows stay read-only (FR7, FR9, FR11)
 **And** «Marker som ferdig» is available for every task that is not Done, whatever its status, in the edit box and on every «Trenger deg nå» row (FR16)
+**And** «Alle oppgaver» and «Hjelpere» can be collapsed with `<details>` and are closed when the page loads, unless an edit box, an error or an empty state needs them open; adding a task is its own card «Ny oppgave»; done tasks come last as one-line rows with the deadline and «Endre» (added 2026-11-17)
 
 **Given** Ola's helper page
 **When** he opens his link
 **Then** it shows the neutral header «Du er invitert til å hjelpe til med …», the greeting from the organizer, the banner «N oppgaver venter på svaret ditt», the tasks grouped by event with unanswered ones framed and labelled «Svar ønskes», and the buttons «Ja, jeg tar den» and «Nei» at least 48 px high (FR12, FR13, NFR1, NFR9)
+**And** done tasks come last in each event as a small card with the title, «Ferdig» and the deadline (added 2026-11-17)
 **And** an answer from a stale page is refused with «Oppgaven er endret siden du åpnet siden. Se oppdatert status under.», and the marker «Endret etter at du svarte» is kept (FR12)
 
 **Given** the form «Nytt arrangement»
