@@ -2,7 +2,7 @@
 title: 'Story 3.3: Ola changes his answer'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '116cd613fabddd9a98ee93729c558dbd355cc969'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -60,11 +60,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts`, `tests/eventView.test.ts` -- write the tests for the matrix and the ACs first, commit them failing.
-- [ ] `src/domain/taskRules.ts` -- the two moves and `changeAnswerAction`.
-- [ ] `src/services/helpers.ts`, `src/routes/helper.ts`, `src/routes/paths.ts` -- `changeAction` and the confirmation.
-- [ ] `src/views/helper.ejs`, `public/styles.css` -- the disclosure.
-- [ ] `docs/traceability.md`, `docs/ki-logg.md`, `README.md` («Ting å prøve»), `EXPERIENCE.md` if wording changes -- update.
+- [x] `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts`, `tests/eventView.test.ts` -- write the tests for the matrix and the ACs first, commit them failing.
+- [x] `src/domain/taskRules.ts` -- the two moves and `changeAnswerAction`.
+- [x] `src/services/helpers.ts`, `src/routes/helper.ts`, `src/routes/paths.ts` -- `changeAction` and the confirmation.
+- [x] `src/views/helper.ejs`, `public/styles.css` -- the disclosure.
+- [x] `docs/traceability.md`, `docs/ki-logg.md`, `README.md` («Ting å prøve»), `EXPERIENCE.md` if wording changes -- update.
 
 **Acceptance Criteria:**
 - Given an Accepted task on Ola's page, when he opens «Ombestemt deg? Endre svaret» and taps «Nei», then the task is Declined with `accepted_at` null and one message row, and Kari sees it as a New reply and in «Trenger deg nå».
@@ -75,9 +75,41 @@ context:
 
 ## Implementation Notes
 
+- **Built directly in the session**, without a subagent, so the failing tests could be committed before the code (as in Stories 3.1 and 5.1).
+- **Tests first** (`1682623`): 15 failed before the code. Six older assertions that pinned the old behaviour (two refused moves in `taskRules.test.ts`, `?lagret=1` and «Svaret ditt er lagret» in `helperPage.test.ts`) were changed after the user approved them.
+- **Kari's pages** are checked in `helperPage.test.ts` through the organizer's event view, so `eventView.test.ts` needed no change.
+- **Fixed clock:** a new yes at the fixed test clock would get the same `accepted_at` as the first, so the reminder test moves the first yes two weeks back; in production the two yes are at different times.
+- **Two test corrections** (`d0a5aa7`): «Sette budsjett» is due today, so an Accepted task stays in «Trenger deg nå» as Urgent; the test now gives it a deadline far ahead. The disclosure was first planned for the reminder view too, but the Story 3.1 test and FR-18 say that view offers only Done and Can't be done, so it is left out there; the Code Map is updated.
+- **Code:** `taskRules` (`1e5cd9c`); `helperPage`, `paths.helperAnswered`, `noticeOf` and the disclosure in `helper.ejs` (`b96be2d`). No CSS change: the disclosure reuses `.message-box`, `.helper-form` and `.helper-button`.
+- **Deviation from the Code Map:** the Code Map says `HELPER_MOVES` gets the two new moves. They live in a separate `ANSWER_CHANGES` map read by `changeAnswerAction` instead, so `allowedHelperActions` keeps returning only the main buttons and `helperTransition` accepts either. Same behaviour; the frozen intent is unchanged.
+- **Verified:** `npm test` (26 files, 456 tests), `npm run typecheck` and `npm run lint` are green; 457 tests after the review fixes. Each matrix row is covered by a test in `taskRules.test.ts`, `helperPage.test.ts` or `reminders.test.ts`.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Review 1 (2026-12-08), three layers: blind hunter (BH), edge-case hunter (ECH), verification gap (VG), on the diff from `116cd61`. VG found no verification gap. No intent_gap or bad_spec, so no loopback.
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | BH, ECH | In the no → yes test, the check that the task left «Trenger deg nå» only ran when the card existed | low | `if (needsStart > -1)`: a missing card would skip the check. | patch: the test asserts the card is there without the task |
+| 2 | BH | «Kari sees it as a New reply» was not tested: only the message text was checked | medium | `toContain('Ble syk')` matches anywhere; the «Ny» badge and the yes after a no were not checked. | patch: both tests check the reply with «Ny», the action and the body |
+| 3 | BH | No test for a stale page on an Accepted task that Kari gave to someone else, then «Nei» | low | The rule refuses it (`helperId` check), but only the Declined case was tested. | patch: new test |
+| 4 | ECH | `cardOf` in the test returns most of the page when the card has no `</li>` | low | `slice(start, -1)`. | patch: the helper asserts the end |
+| 5 | BH | FR-14 in the requirement table had no caveat, while the 360 px and keyboard check is still open | low | The story row is ⚠️. | patch: FR-14 row marked **manuell** |
+| 6 | BH | README step 5 does not say to go back to Ola's window | low | The step starts in Kari's view. | patch |
+| 7 | BH, VG | The spec says about 1 800 tokens, `ki-logg.md` said 1 900 | low | Both describe the same decision. | patch: `ki-logg.md` says 1 800 |
+| 8 | BH | In `epics.md` the confirmation was an italic note, not an acceptance criterion | low | The note sat between two `**And**` lines. | patch: now an `**And**` criterion |
+| 9 | BH | The Code Map says `HELPER_MOVES` gets the moves; the code uses `ANSWER_CHANGES` | low | Same behaviour. The fix would edit this spec. | reject; recorded in Implementation Notes |
+| 10 | BH | Sprint status says in-progress while the spec says in-review | false | Step 5 sets the sprint status to `review`; the project sets `done` after merge (as in 3.1 and 5.1). | reject |
+| 11 | BH | Kari's edits to a Declined task get no «Endret etter at du svarte» marker | low | AD-13 flags only Accepted tasks; Ola sees the current title and deadline before he says yes, and his yes clears the flag. The fix adds a branch to `updateTask`. | reject |
+| 12 | BH | The disclosure's label differs from the main message box, and two `message-box` disclosures look alike | low | The summaries differ («Legg ved en melding (valgfritt)» and «Ombestemt deg? Endre svaret»). | reject |
+| 13 | BH, ECH | The confirmation follows the status at GET time: no flash if Kari moves the task between POST and GET, or «er ferdig» on a reload after Kari marked it Done | low | Needs Kari to act in the moment between Ola's POST and the redirect, or a reload of an old URL; decided in Design Notes. | reject |
+| 14 | BH | `ANSWERED_TEXTS` lives in the route and the test repeats the four texts | low | The texts are the decided wording; the test is meant to pin them. | reject |
+| 15 | BH | The nested ternary for `acceptedAt` could be «no always clears it» | low | Would change the exact result for Open + no in an older test. | reject |
+| 16 | ECH | A double tap on the change form with a message writes the message twice | low | Same as the main form since Story 1.4 (a repeat with a message is message-only); the fix adds a script. | reject |
+| 17 | ECH | yes, no, yes in the same millisecond reuses `accepted_at` | false | Three separate POSTs cannot share `clock.now()` in practice; only the fixed test clock does, and the test handles it. | reject |
+| 18 | ECH | `review-rubric.md` still lists `?lagret=1` | false | The rubric is a dated review of the code on 2026-11-10; it describes that state. | reject |
 
 ## Design Notes
 
