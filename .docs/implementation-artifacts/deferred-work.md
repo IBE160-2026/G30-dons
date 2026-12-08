@@ -19,6 +19,7 @@ The two Story 1.1 items that belong to Story 1.7 (foreign keys on Turso, HTTPS w
   evidence: The automated tests only check that `copy.js` is served and contains the expected strings; the repo has no jsdom/happy-dom or browser runner.
   status: Clipboard write checked manually in a browser on 2026-10-28, after the `copy.js` change in `261b8d6`: the link is copied correctly (recorded in `docs/traceability.md`). The "Kopiert!" label and the select-field fallback were not part of that check.
   update 2026-12-08: Story 5.1 replaced the «Kopiert!» label with the «Lenken er kopiert» line in `role="status"` (D6) and added `public/submit-once.js` (D1). Both are still checked only as source text; see the Story 5.1 code review entry below.
+  status 2026-12-08: closed. Story 5.1 replaced the label with «Lenken er kopiert», the keyboard test on 2026-12-02 used the copy button, and the DOM-test entry from the Story 5.1 code review below covers the rest.
 
 - source_spec: `.docs/implementation-artifacts/spec-2-1-ai-plan-draft-with-mock-and-fallback.md`
   summary: Store the plan source (`ai`, `mock` or `fallback`) on the event if a later story needs it, for example to show it after the flash is gone or to count fallbacks.
@@ -27,20 +28,24 @@ The two Story 1.1 items that belong to Story 1.7 (foreign keys on Turso, HTTPS w
 - source_spec: `.docs/implementation-artifacts/spec-3-1-reminders-and-the-test-inbox.md`
   summary: Decide how to avoid a burst of old reminders when real email is switched on late (Story 3.2), for example by skipping reminders whose deadline has passed or that fell due more than a few days before the first real run.
   evidence: Decisions D4 and D5 (approved 2026-11-07) together mean that with `MAIL_TRANSPORT=disabled` no reminder is claimed, and a late run sends every due reminder, also for passed deadlines. If the app runs for weeks with email disabled and Gmail is then enabled, the first run can send many old reminders at once, some about deadlines that have already passed. In test mode the same applies to the first click on **Send påminnelser nå** (12 for the seed data, which is expected). Settle it in Story 3.2 before the friends test.
+  status 2026-12-08: Story 3.2 is cut for the delivery (PRD §8), so this is not needed now. Kept for a later deployment.
 
 The next three items come from the review of the UX design «Porselen» (2026-11-10). They belong to the design story that builds `DESIGN.md` and `EXPERIENCE.md`. Status 2026-11-10: all three are acceptance criteria in Story 5.1 in `epics.md`.
 
 - source_spec: `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/review-rubric.md` (§2, medium)
   summary: Split the component tokens in `DESIGN.md` into single values (for example `border-width`, `border-color`), and add tokens for the focus ring and the flash, when the tokens become CSS variables in `public/styles.css`.
   evidence: Values like `1px solid {colors.navy}`, `height: 6px (overview), 10px (event view)` and `extends` cannot be flattened by a token resolver. They only matter once code reads the tokens, which happens in the design story.
+  status 2026-12-08: resolved in Story 5.1, step 1: `:root` has single values such as `--border-width`, `--focus-ring-*` and `--flash-*` (AD-18).
 
 - source_spec: `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/review-rubric.md` (§3, medium)
   summary: Decide how the tab row behaves with many events at 360 px (wrap or scroll), and the anatomy of a task row on a phone. Write it in the UX section of the design story's spec.
   evidence: `EXPERIENCE.md` → Responsive only says that task rows drop the helper column at 360 px, and nothing about tabs. Both are easier to settle against the real layout than on paper.
+  status 2026-12-08: resolved in Story 5.1, D5: the tab row wraps and a task row has two lines at 360 px; the 360 px check passed on 2026-12-02.
 
 - source_spec: `.docs/planning-artifacts/ux-designs/ux-MasterPlan-2026-11-10/review-rubric.md` (§4, low)
   summary: Specify the event card on Oversikt for an event whose date has passed, an event today and an event with no tasks («0 av 0 ferdig»).
   evidence: FR-21 leaves past events out of Urgent and Needs a helper, but the card text («om N dager», the progress bar) is not defined for these cases. The wording depends on the current rules in `src/services/summaries.ts` and should be decided and tested in the design story.
+  status 2026-12-08: resolved in Story 5.1, D4: «Var ‹dato›» with no pill, «I dag», and «Ingen oppgaver ennå» with no bar, tested in `summaries.test.ts`.
 
 ## Deferred from: code review of spec-5-1-build-the-porselen-design (2026-12-08)
 
