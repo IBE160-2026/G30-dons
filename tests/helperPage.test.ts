@@ -94,7 +94,9 @@ const REFUSED = 'Oppgaven er endret siden du åpnet siden. Se oppdatert status u
 function cardOf(html: string, title: string): string {
   const at = html.indexOf(`<p class="helper-task-title">${title}</p>`);
   expect(at, title).toBeGreaterThan(-1);
-  return html.slice(html.lastIndexOf('<li', at), html.indexOf('</li>', at));
+  const end = html.indexOf('</li>', at);
+  expect(end, `${title} </li>`).toBeGreaterThan(at);
+  return html.slice(html.lastIndexOf('<li', at), end);
 }
 
 function expectHelperHeaders(res: request.Response) {
@@ -708,6 +710,21 @@ describe('the Porselen helper page (story 5.1, AC 7)', () => {
 describe('changing an answer (story 3.3, FR-14)', () => {
   const card = async (token: string, title: string) => cardOf((await request(ctx.app).get(`/h/${token}`)).text, title);
 
+  /** Kari's «Trenger deg nå» card, or '' when the event has nothing that needs her. */
+  const needsYou = (view: string) => {
+    const start = view.indexOf('aria-labelledby="needs-you-title"');
+    return start === -1 ? '' : view.slice(start, view.indexOf('</section>', start));
+  };
+
+  /** Kari's Meldinger card: the reply for this task with its «Ny» badge, action and body. */
+  const expectNewReply = (view: string, title: string, action: string, body?: string) => {
+    const reply = new RegExp(
+      `<span class="badge">Ny</span>\\s*<strong>Ola</strong> · ${title} · <span class="reply-action">${action}</span>`,
+    );
+    expect(view).toMatch(reply);
+    if (body) expect(view).toContain(`<p class="reply-body pre">${body}</p>`);
+  };
+
   it('Nei on an Accepted task: Declined, accepted_at cleared, one message, and Kari sees it', async () => {
     const { kari, bryllup, ola, task } = await scenario();
     await helperPost(ola.linkToken, task.id, { action: 'yes' });
@@ -723,10 +740,8 @@ describe('changing an answer (story 3.3, FR-14)', () => {
 
     // Kari: a New reply, and the task needs a helper again.
     const view = (await kari.get(`/events/${bryllup}`)).text;
-    const needsStart = view.indexOf('aria-labelledby="needs-you-title"');
-    expect(needsStart).toBeGreaterThan(-1);
-    expect(view.slice(needsStart, view.indexOf('</section>', needsStart))).toContain(task.title);
-    expect(view).toContain('Ble syk');
+    expect(needsYou(view)).toContain(task.title);
+    expectNewReply(view, task.title, 'Sa nei', 'Ble syk');
   });
 
   it('Ja on a Declined task that is still his: Accepted with a new accepted_at, one message', async () => {
@@ -741,11 +756,12 @@ describe('changing an answer (story 3.3, FR-14)', () => {
     const page = await request(ctx.app).get(res.headers.location!);
     expect(page.text).toContain(answered('accepted', task.title));
 
+    // Kari: the yes is a New reply, and the task no longer needs her. The wedding's other
+    // tasks are Unassigned, so «Trenger deg nå» is there, without this task.
     const view = (await kari.get(`/events/${bryllup}`)).text;
-    const needsStart = view.indexOf('aria-labelledby="needs-you-title"');
-    if (needsStart > -1) {
-      expect(view.slice(needsStart, view.indexOf('</section>', needsStart))).not.toContain(task.title);
-    }
+    expect(needsYou(view)).not.toBe('');
+    expect(needsYou(view)).not.toContain(task.title);
+    expectNewReply(view, task.title, 'Sa ja');
   });
 
   it('a repeat Nei on a Declined task changes nothing and still confirms', async () => {
@@ -769,6 +785,16 @@ describe('changing an answer (story 3.3, FR-14)', () => {
     expect((await request(ctx.app).get(res.headers.location!)).text).toContain(
       `<p class="flash form-error" role="alert">${REFUSED}</p>`,
     );
+  });
+
+  it('refuses Nei from a stale page when Kari has given the Accepted task to Kim', async () => {
+    const { kari, bryllup, ola, kim, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    await assign(kari, bryllup, task.id, kim.id);
+    const before = await snapshot();
+    const res = await helperPost(ola.linkToken, task.id, { action: 'no', message: 'Ble syk' });
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?feil=1`);
+    expect(await snapshot()).toEqual(before);
   });
 
   it('shows «Ombestemt deg? Endre svaret» on Accepted and Declined cards only, with the other answer', async () => {
