@@ -54,15 +54,26 @@ const HELPER_TARGET = {
   cantDo: 'cant_do',
 } as const satisfies Record<HelperAction, TaskStatus>;
 
-/** The helper moves allowed in this story, by the task's current status. */
+/** The main answer buttons on a helper card, by the task's current status. */
 const HELPER_MOVES: Partial<Record<TaskStatus, readonly HelperAction[]>> = {
   open: ['yes', 'no'],
   accepted: ['done', 'cantDo'],
 };
 
-/** The buttons the helper page shows for a task. */
+/** Story 3.3, FR-14: the other answer, offered under «Ombestemt deg? Endre svaret». */
+const ANSWER_CHANGES: Partial<Record<TaskStatus, HelperAction>> = {
+  accepted: 'no',
+  declined: 'yes',
+};
+
+/** The main buttons the helper page shows for a task. */
 export function allowedHelperActions(task: Pick<TaskState, 'status'>): readonly HelperAction[] {
   return HELPER_MOVES[task.status] ?? [];
+}
+
+/** The answer a helper may change to from this status, or null (FR-14). */
+export function changeAnswerAction(task: Pick<TaskState, 'status'>): HelperAction | null {
+  return ANSWER_CHANGES[task.status] ?? null;
 }
 
 export function isHelperAction(action: string): action is HelperAction {
@@ -122,9 +133,18 @@ function helperTransition(task: TaskState, command: TaskCommand, helperId: numbe
   if (task.status === target) {
     return body === null ? { kind: 'noop' } : { kind: 'messageOnly', message: { action, statusAfter: target, body } };
   }
-  if (!allowedHelperActions(task).includes(action)) return refused('helper_command_refused');
+  if (!allowedHelperActions(task).includes(action) && changeAnswerAction(task) !== action) {
+    return refused('helper_command_refused');
+  }
 
-  const changes: TaskChanges = action === 'yes' ? { status: target, acceptedAt: now } : { status: target };
+  // A yes starts a new accepted_at, so the reminder log treats it as a new yes (AD-7). A no from
+  // Accepted clears it, as the field invariant requires (AD-11).
+  const changes: TaskChanges =
+    action === 'yes'
+      ? { status: target, acceptedAt: now }
+      : action === 'no' && task.status === 'accepted'
+        ? { status: target, acceptedAt: null }
+        : { status: target };
   return { kind: 'change', changes, message: { action, statusAfter: target, body } };
 }
 
