@@ -80,8 +80,22 @@ async function scenario() {
 const helperPost = (token: string, taskId: number | string, body: Record<string, string>) =>
   request(ctx.app).post(`/h/${token}/tasks/${taskId}`).type('form').send(body);
 
-const SAVED = 'Takk! Svaret ditt er lagret.';
+/** Story 3.3: the confirmation after an answer, by the task's status (decided 2026-12-08). */
+const answered = (status: 'accepted' | 'declined' | 'done' | 'cant_do', title: string, organizer = 'Kari') =>
+  ({
+    accepted: `Takk! ${organizer} ser at du tar «${title}».`,
+    declined: `Takk for at du sa fra! ${organizer} ser at du ikke kan ta «${title}».`,
+    done: `Takk! ${organizer} ser at «${title}» er ferdig.`,
+    cant_do: `Takk! ${organizer} ser at «${title}» ikke kan gjøres.`,
+  })[status];
 const REFUSED = 'Oppgaven er endret siden du åpnet siden. Se oppdatert status under.';
+
+/** The helper card of one task, from its <li> to the closing </li>. */
+function cardOf(html: string, title: string): string {
+  const at = html.indexOf(`<p class="helper-task-title">${title}</p>`);
+  expect(at, title).toBeGreaterThan(-1);
+  return html.slice(html.lastIndexOf('<li', at), html.indexOf('</li>', at));
+}
 
 function expectHelperHeaders(res: request.Response) {
   expect(res.headers['x-robots-tag']).toBe('noindex');
@@ -162,7 +176,7 @@ describe('opening the helper page', () => {
     const before = await snapshot();
     for (const path of [
       `/h/${ola.linkToken}`,
-      `/h/${ola.linkToken}?lagret=1`,
+      `/h/${ola.linkToken}?svar=${task.id}`,
       `/h/${ola.linkToken}?feil=1`,
       `/h/${ola.linkToken}/tasks/${task.id}`,
     ]) {
@@ -267,7 +281,7 @@ describe('answering', () => {
     const { ola, task } = await scenario();
     const res = await helperPost(ola.linkToken, task.id, { action: 'yes', message: '' });
     expect(res.status).toBe(302);
-    expect(res.headers.location).toBe(`/h/${ola.linkToken}?lagret=1`);
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
     expectHelperHeaders(res);
     expect(await taskById(task.id)).toMatchObject({ status: 'accepted', acceptedAt: FIXED_NOW, helperId: ola.id });
     expect(await allMessages()).toEqual([
@@ -283,13 +297,13 @@ describe('answering', () => {
       },
     ]);
     const page = await request(ctx.app).get(res.headers.location!);
-    expect(page.text).toContain(`<p class="flash" role="status">${SAVED}</p>`);
+    expect(page.text).toContain(`<p class="flash" role="status">${answered('accepted', task.title)}</p>`);
     expect(page.text).toContain('Du har sagt ja');
     expect(page.text).toContain('value="done"');
     expect(page.text).toContain('value="cantDo"');
   });
 
-  it('Nei with a message: Declined, one message with the body, no buttons left', async () => {
+  it('Nei with a message: Declined, one message with the body, only «Ombestemt deg?» left', async () => {
     const { ola, task } = await scenario();
     await helperPost(ola.linkToken, task.id, { action: 'no', message: '  Er bortreist  ' });
     expect(await taskById(task.id)).toMatchObject({ status: 'declined', acceptedAt: null });
@@ -298,7 +312,11 @@ describe('answering', () => {
     expect(rows[0]).toMatchObject({ action: 'no', statusAfter: 'declined', body: 'Er bortreist', seenAt: null });
     const page = (await request(ctx.app).get(`/h/${ola.linkToken}`)).text;
     expect(page).toContain('Du har sagt nei');
-    expect(page).not.toContain(`/tasks/${task.id}"`);
+    // Story 3.3: no main buttons, only the disclosure with «Ja, jeg tar den».
+    const card = cardOf(page, task.title);
+    expect(card).toContain('Ombestemt deg? Endre svaret');
+    expect(card).not.toContain('value="no"');
+    expect(card).not.toContain('value="done"');
   });
 
   it('a repeat Ja without a message changes nothing and writes no message', async () => {
@@ -339,9 +357,10 @@ describe('answering', () => {
 
   it.each([
     ['Open + done', [], 'done'],
-    ['Declined + yes', ['no'], 'yes'],
-    ['Accepted + no', ['yes'], 'no'],
+    ['Declined + done', ['no'], 'done'],
     ['Done + cantDo', ['yes', 'done'], 'cantDo'],
+    ['Done + no', ['yes', 'done'], 'no'],
+    ['Can’t be done + yes', ['yes', 'cantDo'], 'yes'],
   ])('refuses %s with the refused notice and changes nothing', async (_label, setup, action) => {
     const { ola, task } = await scenario();
     for (const a of setup) await helperPost(ola.linkToken, task.id, { action: a });
@@ -408,7 +427,7 @@ describe('answering', () => {
     const message = Array.from({ length: 5 }, () => 'x'.repeat(96)).join(crlf) + 'y'.repeat(16);
     expect(message.length).toBe(504);
     const res = await helperPost(ola.linkToken, task.id, { action: 'yes', message });
-    expect(res.headers.location).toBe(`/h/${ola.linkToken}?lagret=1`);
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
     const body = (await allMessages())[0]!.body!;
     expect(body).toHaveLength(500);
     expect(body).not.toContain(String.fromCharCode(13));
@@ -603,9 +622,9 @@ describe('the reminder view (story 3.1, FR-15, FR-18)', () => {
   it('after Ferdig from the reminder view, lands on the full page with the usual notice (D6)', async () => {
     const { ola, task } = await mixedScenario();
     const post = await helperPost(ola.linkToken, task.id, { action: 'done' });
-    expect(post.headers.location).toBe(`/h/${ola.linkToken}?lagret=1`);
+    expect(post.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
     const page = await request(ctx.app).get(post.headers.location);
-    expect(page.text).toContain(SAVED);
+    expect(page.text).toContain(answered('done', task.title));
   });
 });
 
@@ -683,5 +702,160 @@ describe('the Porselen helper page (story 5.1, AC 7)', () => {
     const empty = (await request(ctx.app).get(`/h/${ola.linkToken}?view=accepted`)).text;
     expect(empty).toContain('Alt er gjort!');
     expect(empty).toContain('Du har ingen oppgaver som venter på deg nå.');
+  });
+});
+
+describe('changing an answer (story 3.3, FR-14)', () => {
+  const card = async (token: string, title: string) => cardOf((await request(ctx.app).get(`/h/${token}`)).text, title);
+
+  it('Nei on an Accepted task: Declined, accepted_at cleared, one message, and Kari sees it', async () => {
+    const { kari, bryllup, ola, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    const res = await helperPost(ola.linkToken, task.id, { action: 'no', message: 'Ble syk' });
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
+    expect(await taskById(task.id)).toMatchObject({ status: 'declined', acceptedAt: null, helperId: ola.id });
+    const rows = await allMessages();
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({ action: 'no', statusAfter: 'declined', body: 'Ble syk', seenAt: null });
+
+    const page = await request(ctx.app).get(res.headers.location!);
+    expect(page.text).toContain(`<p class="flash" role="status">${answered('declined', task.title)}</p>`);
+
+    // Kari: a New reply, and the task needs a helper again.
+    const view = (await kari.get(`/events/${bryllup}`)).text;
+    const needsStart = view.indexOf('aria-labelledby="needs-you-title"');
+    expect(needsStart).toBeGreaterThan(-1);
+    expect(view.slice(needsStart, view.indexOf('</section>', needsStart))).toContain(task.title);
+    expect(view).toContain('Ble syk');
+  });
+
+  it('Ja on a Declined task that is still his: Accepted with a new accepted_at, one message', async () => {
+    const { kari, bryllup, ola, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'no' });
+    const res = await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
+    expect(await taskById(task.id)).toMatchObject({ status: 'accepted', acceptedAt: FIXED_NOW });
+    expect((await allMessages()).map((m) => m.action)).toEqual(['no', 'yes']);
+    const page = await request(ctx.app).get(res.headers.location!);
+    expect(page.text).toContain(answered('accepted', task.title));
+
+    const view = (await kari.get(`/events/${bryllup}`)).text;
+    const needsStart = view.indexOf('aria-labelledby="needs-you-title"');
+    if (needsStart > -1) {
+      expect(view.slice(needsStart, view.indexOf('</section>', needsStart))).not.toContain(task.title);
+    }
+  });
+
+  it('a repeat Nei on a Declined task changes nothing and still confirms', async () => {
+    const { ola, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'no' });
+    const before = await snapshot();
+    const res = await helperPost(ola.linkToken, task.id, { action: 'no' });
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?svar=${task.id}`);
+    expect(await snapshot()).toEqual(before);
+    expect((await request(ctx.app).get(res.headers.location!)).text).toContain(answered('declined', task.title));
+  });
+
+  it('refuses Ja from a stale page when Kari has given the Declined task to Kim', async () => {
+    const { kari, bryllup, ola, kim, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'no' });
+    await assign(kari, bryllup, task.id, kim.id);
+    const before = await snapshot();
+    const res = await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    expect(res.headers.location).toBe(`/h/${ola.linkToken}?feil=1`);
+    expect(await snapshot()).toEqual(before);
+    expect((await request(ctx.app).get(res.headers.location!)).text).toContain(
+      `<p class="flash form-error" role="alert">${REFUSED}</p>`,
+    );
+  });
+
+  it('shows «Ombestemt deg? Endre svaret» on Accepted and Declined cards only, with the other answer', async () => {
+    const { ola, task, otherTask } = await scenario();
+    // Open: no disclosure.
+    expect(await card(ola.linkToken, task.title)).not.toContain('Ombestemt deg?');
+
+    await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    const accepted = await card(ola.linkToken, task.title);
+    expect(accepted).toContain('<summary>Ombestemt deg? Endre svaret</summary>');
+    expect(accepted).toContain(`<label for="change-message-${task.id}">`);
+    expect(accepted).toContain(`<textarea id="change-message-${task.id}" name="message"`);
+    expect(accepted).toMatch(
+      /<button type="submit" class="helper-button helper-button-no" name="action" value="no">Nei<\/button>/,
+    );
+    // The main buttons stay.
+    expect(accepted).toContain('value="done"');
+    expect(accepted).toContain('value="cantDo"');
+
+    await helperPost(ola.linkToken, otherTask.id, { action: 'no' });
+    const declined = await card(ola.linkToken, otherTask.title);
+    expect(declined).toContain('<summary>Ombestemt deg? Endre svaret</summary>');
+    expect(declined).toMatch(/value="yes">Ja, jeg tar den<\/button>/);
+
+    for (const action of ['done', 'cantDo'] as const) {
+      const { ola: o, task: t } = await scenario2(action);
+      expect(await card(o.linkToken, t.title)).not.toContain('Ombestemt deg?');
+    }
+  });
+
+  it('shows the disclosure in the reminder view too', async () => {
+    const { ola, task } = await scenario();
+    await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    const view = (await request(ctx.app).get(`/h/${ola.linkToken}?view=accepted`)).text;
+    expect(cardOf(view, task.title)).toContain('Ombestemt deg? Endre svaret');
+  });
+
+  /** A fresh organizer and helper with one task taken to Done or Can't be done. */
+  async function scenario2(action: 'done' | 'cantDo') {
+    const email = `org-${action.toLowerCase()}@example.no`;
+    const agent = await loggedIn(email, 'Lise');
+    const eventId = await createEvent(agent, 'wedding', '2027-03-01');
+    await addHelper(agent, eventId, { email: `h-${action.toLowerCase()}@example.no`, name: 'Hanne' });
+    const helper = await helperByEmail(`h-${action.toLowerCase()}@example.no`);
+    const [t] = await eventTasks(eventId);
+    await assign(agent, eventId, t!.id, helper.id);
+    await helperPost(helper.linkToken, t!.id, { action: 'yes' });
+    await helperPost(helper.linkToken, t!.id, { action });
+    return { ola: helper, task: t! };
+  }
+});
+
+describe('the confirmation after an answer (story 3.3)', () => {
+  it('uses the organizer’s name from the database, not a fixed name', async () => {
+    const mona = await loggedIn('mona@example.no', 'Mona');
+    const eventId = await createEvent(mona, 'wedding', '2027-03-01');
+    await addHelper(mona, eventId, { email: 'siv@example.no', name: 'Siv' });
+    const siv = await helperByEmail('siv@example.no');
+    const [t] = await eventTasks(eventId);
+    await assign(mona, eventId, t!.id, siv.id);
+
+    const page = async (action: string) => {
+      const res = await helperPost(siv.linkToken, t!.id, { action });
+      return (await request(ctx.app).get(res.headers.location!)).text;
+    };
+    const yes = await page('yes');
+    expect(yes).toContain(answered('accepted', t!.title, 'Mona'));
+    expect(yes).not.toContain('Kari');
+    expect(await page('no')).toContain(answered('declined', t!.title, 'Mona'));
+    await page('yes');
+    expect(await page('cantDo')).toContain(answered('cant_do', t!.title, 'Mona'));
+  });
+
+  it('follows the task’s status now, so a reload after a later change shows the truth', async () => {
+    const { ola, task } = await scenario();
+    const first = await helperPost(ola.linkToken, task.id, { action: 'yes' });
+    await helperPost(ola.linkToken, task.id, { action: 'no' });
+    expect((await request(ctx.app).get(first.headers.location!)).text).toContain(answered('declined', task.title));
+  });
+
+  it('shows no confirmation for a task that is not his, a missing task or a bad value, and never writes', async () => {
+    const { kari, bryllup, ola, kim, b2 } = await scenario();
+    await assign(kari, bryllup, b2.id, kim.id);
+    const before = await snapshot();
+    for (const value of [String(b2.id), '999999', 'abc', '']) {
+      const res = await request(ctx.app).get(`/h/${ola.linkToken}?svar=${value}`);
+      expect(res.status).toBe(200);
+      expect(res.text, value).not.toContain('class="flash"');
+    }
+    expect(await snapshot()).toEqual(before);
   });
 });

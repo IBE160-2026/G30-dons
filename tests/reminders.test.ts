@@ -110,6 +110,26 @@ describe('at most once, never lost', () => {
     expect((await claims()).map((r) => r.acceptedAt)).toEqual([accepted[0]!.acceptedAt, '2026-11-20T09:00:00.000Z']);
   });
 
+  it('story 3.3: a yes after Ola changed his answer to no gets its own reminder through the helper page', async () => {
+    const { helper, accepted } = await acceptedScenario(ctx);
+    const taskId = accepted[0]!.id;
+    // The first yes two weeks before the fixed clock, so its reminder is already sent.
+    await setTiming(ctx, taskId, { acceptedAt: '2026-10-10T09:00:00.000Z' });
+    expect(await runAt('2026-10-24T08:00:00.000Z')).toHaveLength(1);
+
+    await helperAnswer(ctx, helper.linkToken, taskId, 'no');
+    expect(await taskById(ctx, taskId)).toMatchObject({ status: 'declined', acceptedAt: null });
+    expect(await runAt('2026-10-31T08:00:00.000Z')).toEqual([]);
+
+    await helperAnswer(ctx, helper.linkToken, taskId, 'yes');
+    const again = await taskById(ctx, taskId);
+    expect(again.status).toBe('accepted');
+    expect(again.acceptedAt).not.toBe('2026-10-10T09:00:00.000Z');
+    expect(await runAt('2026-11-14T08:00:00.000Z')).toEqual([]);
+    expect(await runAt('2026-11-15T08:00:00.000Z')).toHaveLength(1);
+    expect((await claims()).map((r) => r.acceptedAt)).toEqual(['2026-10-10T09:00:00.000Z', again.acceptedAt]);
+  });
+
   it('releases the claim when sending fails, still sends the others, and retries on the next run', async () => {
     const { accepted } = await acceptedScenario(ctx, { accepted: 2 });
     const [failing, working] = accepted;
