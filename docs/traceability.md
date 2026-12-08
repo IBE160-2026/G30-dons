@@ -130,7 +130,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-11 | Tildele på nytt | `tests/helpers.test.ts`, `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Den gamle hjelperens side viser ikke lenger oppgaven. |
 | FR-12 | Tilgang med lenke | `tests/helperPage.test.ts`, `tests/helpers.test.ts`, `tests/seed.test.ts` | GET endrer aldri data, heller ikke påminnelsesvisningen; ugyldige lenker viser ingenting; 24 tilfeldige byte. |
 | FR-13 | Svare ja eller nei | `tests/helperPage.test.ts`, `tests/taskRules.test.ts`, `tests/summaries.test.ts` | Svaret vises som nytt svar i arrangementet. |
-| FR-14 | Endre svar | `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts` | Ja til nei og nei til ja; et nytt ja gir en ny påminnelse. Takketeksten navngir arrangøren og oppgaven. |
+| FR-14 | Endre svar | `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts` + **manuell** | Ja til nei og nei til ja; et nytt ja gir en ny påminnelse, og Kari ser svaret som «Ny». Takketeksten navngir arrangøren og oppgaven. **Manuell:** boksen «Ombestemt deg?» ved 360 px og med tastatur gjenstår. |
 | FR-15 | Ferdig eller Kan ikke gjøres | `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Også fra påminnelseslenken. |
 | FR-17 | Når påminnelsen sendes | `tests/reminderDue.test.ts`, `tests/reminders.test.ts`, `tests/seedReminders.test.ts` | 14 dager etter ja eller 3 dager før fristen; høyst én per ja; sen sjekk tar igjen det den gikk glipp av. Simulert tid. |
 | FR-18 | Innholdet i påminnelsen | `tests/mailTexts.test.ts`, `tests/reminders.test.ts`, `tests/helperPage.test.ts` | Fast tekst, én oppgave per e-post, og påminnelseslenken viser bare aksepterte oppgaver. |
