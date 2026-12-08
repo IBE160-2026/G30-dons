@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ai from '../src/ai/index.ts';
@@ -231,3 +232,72 @@ describe('createOnce with a clock that moves (review of PR #10)', () => {
   });
 });
 
+describe('submit-once.js when the page comes back from the back/forward cache (review of PR #10)', () => {
+  /** Runs the script against a minimal stand-in for the DOM and returns its listeners and the form. */
+  function load() {
+    const listeners: Record<string, (event: unknown) => void> = {};
+    const attrs: Record<string, string> = {};
+    const tokenInput = { value: 'abcdefghijklmnopqrstuvwx' };
+    const buttonAttrs: Record<string, string> = {};
+    const button = {
+      textContent: 'Lag utkast',
+      disabled: false,
+      setAttribute: (k: string, v: string) => {
+        buttonAttrs[k] = v;
+      },
+      getAttribute: (k: string) => buttonAttrs[k] ?? null,
+      removeAttribute: (k: string) => {
+        delete buttonAttrs[k];
+      },
+    };
+    const form = {
+      hasAttribute: (k: string) => k === 'data-submit-once',
+      getAttribute: (k: string) => attrs[k] ?? null,
+      setAttribute: (k: string, v: string) => {
+        attrs[k] = v;
+      },
+      removeAttribute: (k: string) => {
+        delete attrs[k];
+      },
+      querySelector: (selector: string) => {
+        if (selector === 'input[name="createToken"]') return tokenInput;
+        if (selector === 'button[data-label]') return buttonAttrs['data-label'] ? button : null;
+        return button;
+      },
+    };
+    const on = (type: string, fn: (event: unknown) => void) => {
+      listeners[type] = fn;
+    };
+    const sandbox = {
+      document: { addEventListener: on, querySelectorAll: () => [form] },
+      window: { addEventListener: on },
+      crypto: globalThis.crypto,
+      btoa: globalThis.btoa,
+    };
+    runInNewContext(readFileSync('public/submit-once.js', 'utf8'), sandbox);
+    return { listeners, form, button, tokenInput };
+  }
+
+  it('re-enables the button and puts a new token in the form, so a second event is not joined to the first', () => {
+    const { listeners, form, button, tokenInput } = load();
+    let prevented = 0;
+    const submit = () => listeners.submit!({ target: form, preventDefault: () => prevented++ });
+
+    submit();
+    expect(button).toMatchObject({ disabled: true, textContent: 'Lager utkast …' });
+    submit();
+    expect(prevented).toBe(1);
+
+    listeners.pageshow!({ persisted: true });
+    expect(button).toMatchObject({ disabled: false, textContent: 'Lag utkast' });
+    expect(form.getAttribute('aria-busy')).toBeNull();
+    expect(tokenInput.value).not.toBe('abcdefghijklmnopqrstuvwx');
+    expect(tokenInput.value).toMatch(/^[A-Za-z0-9_-]{24}$/);
+  });
+
+  it('leaves the form alone on a normal page load', () => {
+    const { listeners, tokenInput } = load();
+    listeners.pageshow!({ persisted: false });
+    expect(tokenInput.value).toBe('abcdefghijklmnopqrstuvwx');
+  });
+});

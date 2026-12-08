@@ -21,11 +21,24 @@
     button.disabled = true;
   });
 
+  /** A new one-time token in the server's format: 18 random bytes as base64url, 24 characters. */
+  function newToken() {
+    var bytes = crypto.getRandomValues(new Uint8Array(18));
+    var binary = '';
+    bytes.forEach((b) => {
+      binary += String.fromCharCode(b);
+    });
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
   // Back from the event page: the browser may restore the page as it was, so the button works again.
+  // The form gets a new token, or a second event sent from it would be joined to the first (D1).
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     document.querySelectorAll('form[data-submit-once]').forEach((form) => {
       form.removeAttribute('aria-busy');
+      var token = form.querySelector('input[name="createToken"]');
+      if (token) token.value = newToken();
       var button = form.querySelector('button[data-label]');
       if (!button) return;
       button.textContent = button.getAttribute('data-label');
