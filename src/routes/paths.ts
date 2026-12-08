@@ -29,8 +29,9 @@ export const paths = {
   runReminders: () => '/test/paminnelser',
   helperPage: (token: string) => `/h/${token}`,
   /** The helper page with one of its fixed notices (the query only picks a text). */
-  helperNotice: (token: string, notice: 'lagret' | 'feil' | 'lang') =>
-    `/h/${token}?${notice === 'lagret' ? 'lagret=1' : notice === 'feil' ? 'feil=1' : 'feil=lang'}`,
+  helperNotice: (token: string, notice: 'feil' | 'lang') => `/h/${token}?${notice === 'feil' ? 'feil=1' : 'feil=lang'}`,
+  /** Story 3.3: back to the helper page after an answer, naming the task for the confirmation. */
+  helperAnswered: (token: string, taskId: number) => `/h/${token}?svar=${taskId}`,
   helperTask: (token: string, taskId: number | string) => `/h/${token}/tasks/${taskId}`,
   /** FR-18: the reminder link, which shows only the helper's Accepted tasks. */
   helperReminder: (token: string) => `/h/${token}?view=accepted`,

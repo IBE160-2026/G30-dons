@@ -53,8 +53,8 @@ context:
 - `src/services/helpers.ts:184` -- `helperPage` adds `changeAction` next to `actions`.
 - `src/routes/helper.ts` -- POST redirects to `paths.helperAnswered(token, taskId)`; GET builds the flash from `svar`, `page.organizerName` and the task in `page`; `NOTICES.lagret` and `?lagret=1` go. `ACTION_LABELS` reused for the disclosure buttons.
 - `src/routes/paths.ts:32` -- `helperNotice` keeps `feil` and `lang`; new `helperAnswered`.
-- `src/views/helper.ejs` -- the disclosure as its own `<form>` with a textarea `change-message-<id>`, on Accepted and Declined cards, in the reminder view too.
-- `public/styles.css` -- styles for the disclosure from existing tokens and the `details`/`summary` patterns.
+- `src/views/helper.ejs` -- the disclosure as its own `<form>` with a textarea `change-message-<id>`, on Accepted and Declined cards; not in the reminder view, which offers only Done and Can't be done (FR-18).
+- `public/styles.css` -- no change: the disclosure reuses `.message-box`, `.helper-form` and `.helper-button`.
 - Reuse: `reminders.run` and its `(task_id, accepted_at)` claim; `eventSummary` for Kari's counts. Organizer replies keep «Sa ja»/«Sa nei».
 
 ## Tasks & Acceptance

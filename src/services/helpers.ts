@@ -4,7 +4,7 @@ import type { Clock } from '../clock.ts';
 import type { Db, Tx } from '../db/client.ts';
 import { eventHelpers, events, type Helper, helpers, organizers, type TaskStatus, tasks } from '../db/schema.ts';
 import { DomainError } from '../domain/errors.ts';
-import { allowedHelperActions, type HelperAction } from '../domain/taskRules.ts';
+import { allowedHelperActions, changeAnswerAction, type HelperAction } from '../domain/taskRules.ts';
 import { getEvent } from './events.ts';
 
 // FR-8, AD-5: the only writer of helpers and event_helpers. A helper is unique per
@@ -128,6 +128,8 @@ export interface HelperPageTask {
   status: TaskStatus;
   changedSinceAnswer: boolean;
   actions: readonly HelperAction[];
+  /** Story 3.3: the other answer under «Ombestemt deg? Endre svaret», or null. */
+  changeAction: HelperAction | null;
 }
 
 export interface HelperPageEvent {
@@ -182,6 +184,7 @@ export async function helperPage(db: Db, token: string): Promise<HelperPage | un
       status: task.status,
       changedSinceAnswer: task.changedSinceAnswer,
       actions: allowedHelperActions(task),
+      changeAction: changeAnswerAction(task),
     });
   }
 
