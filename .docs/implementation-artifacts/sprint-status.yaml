@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-24-2026 19:41
-last_updated: 11-17-2026 19:34
+last_updated: 12-08-2026 11:07
 project: MasterPlan
 project_key: NOKEY
 tracking_system: file-system
@@ -55,8 +55,9 @@ development_status:
   # Epic 5 (UX-designet Porselen) er lagt til 2026-11-10. Story 5.1 bygges først, før 3.3,
   # fordi designdelen da hadde frist 12. november. 2026-11-17 ble fristene endret: refleksjonsoppgaven
   # har frist 15. desember, appen har intern frist 1. desember og leveres senest 15. desember (antatt,
-  # sensor har ikke oppgitt dato). Designdelen har ikke lenger egen frist. Steg 1–3 av 5.1 er bygget
-  # på branchen. Se docs/ki-logg.md.
+  # sensor har ikke oppgitt dato). Designdelen har ikke lenger egen frist. Alle fem stegene av 5.1 er
+  # bygget, manuelt testet 2.–4. desember og kodegjennomgått 8. desember. Storyen settes til done når
+  # PR #10 er slått inn. Se docs/ki-logg.md.
   epic-5: in-progress
   5-1-build-the-porselen-design: in-progress
   epic-5-retrospective: optional

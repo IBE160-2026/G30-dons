@@ -4,7 +4,7 @@
 
 ## Goal
 
-The app works end to end, but it looks cold, impersonal and cluttered, and some parts are hard to take in. This epic builds the UX design «Porselen»: a calm, warm, slightly old-fashioned look for people who do not enjoy planning, an event view where the organizer sees at once what needs her, and a helper page that is quick to answer on a phone. No new features: the same routes, rules and data, shown differently. It is the course's design part, due 12 November 2026 (the application is due 14 November): done means the new CSS is in use across the whole app and locked with a written rule and an automated test.
+The app works end to end, but it looks cold, impersonal and cluttered, and some parts are hard to take in. This epic builds the UX design «Porselen»: a calm, warm, slightly old-fashioned look for people who do not enjoy planning, an event view where the organizer sees at once what needs her, and a helper page that is quick to answer on a phone. No new features: the same routes, rules and data, shown differently. It is the course's design part. It first had its own deadline of 12 November 2026; since 2026-11-17 the application has an internal deadline of 1 December and is delivered by 15 December 2026 at the latest, and the design part has no separate deadline: done means the new CSS is in use across the whole app and locked with a written rule and an automated test.
 
 ## Stories
 

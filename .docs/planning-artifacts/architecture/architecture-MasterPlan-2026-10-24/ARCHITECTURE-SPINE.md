@@ -276,7 +276,7 @@ Done tasks keep their status and helper when the helper is removed. The helper p
 - **Prevents:** the look drifting away from `DESIGN.md` one hard-coded color or margin at a time; a view styling itself so the stylesheet no longer tells the whole story.
 - **Rule:**
   - **Tokens.** `public/styles.css` starts with `:root` custom properties that mirror the `DESIGN.md` tokens by name (`--color-<name>`, `--font-*`, `--type-*`, `--radius-*`, `--space-*`), split into single values. A changed token is changed in `DESIGN.md` and in `:root` together.
-  - **Only tokens outside `:root`.** Colors, font families, radii and spacing (margin, padding, gap) use only `var(--…)`, `0` or `auto`; `@font-face` is the one place with literal font names.
+  - **Only tokens outside `:root`.** Colors, font families, radii, spacing (margin, padding, gap) and max widths use only `var(--…)`, `0` or `auto` (a max width may also be `100%` or `none`; added 2026-12-08 after the code review of Story 5.1); `@font-face` is the one place with literal font names.
   - **Fonts.** Self-hosted WOFF2 files with their OFL licence in `public/fonts/`; nothing loads from another origin (AD-16, AD-17).
   - **Views.** No `style` attributes. Every class a view uses has a rule in the stylesheet.
   - **Checks.** `tests/designTokens.test.ts`, `tests/stylesheet.test.ts` and `tests/fonts.test.ts` enforce this.

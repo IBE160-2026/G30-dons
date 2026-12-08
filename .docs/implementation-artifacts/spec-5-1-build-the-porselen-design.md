@@ -174,11 +174,40 @@ From `CLAUDE.md`. The story is done when:
 - **2026-12-04, fixes after the manual test (user).** The manual test and the keyboard test on 2026-12-02 found five issues. (1) A task with a close deadline that Kari had just given to a new helper stayed in «Trenger deg nå» and never reached Fremdrift, because FR-21 counted it at once. The user chose to give the new helper until the next Oslo day; FR-21, AD-3 and `epics.md` are changed (`3d33fa3`). (2) Urgent rows had only «Marker som ferdig». The user chose to give them the same helper select as the other rows, which changes the D4 row in `EXPERIENCE.md` and one assertion in `eventView.test.ts` (`5a7a0ea`). (3) «Marker som ferdig» jumped to the top of the page. Both task buttons now send a hidden `fra` field and return to `#trenger-deg` (the main column) or `#tasks-card`; the AI added «Gi oppgaven» because it jumped the same way (`5a7a0ea`). (4) The event cards on the overview hid the focus ring, because the `.card-framed` frame is an outline too (`3cd06dc`). (5) Per shown by email is not a bug: Story 1.6 seeds him with no name on purpose, and the user chose to keep it.
 - **2026-12-04, manual tests recorded (user).** The keyboard test (DoD 4) and the 360 px check (DoD 5) were run on 2026-12-02 and are recorded with date in `docs/traceability.md`: one keyboard finding, fixed in `3cd06dc`; 360 px passed. On 2026-12-04 the user checked in the browser that the focus ring shows on the event cards and that the page stays in place after «Marker som ferdig» and «Gi oppgaven». Step 3 is checked off. README has new screenshots in `docs/skjermbilder/` and a «Ting å prøve» list rewritten for the new layout.
 
+- **2026-12-08, fixes after the code review (user).** The review found that the one-day rule from 2026-12-04 hid an overdue task given today, so FR-21, AD-3 and `epics.md` now say that a past deadline needs a helper at once (`4c591dd`). «Lagre» and «Slett oppgaven» in the edit box now return to «Alle oppgaver» like the other two buttons (`7ca966a`). `submit-once.js` gives the form a new token when the page comes back from the back/forward cache (`dfd335a`). AD-18 and `DESIGN.md` now cover max widths (`1937fc9`). See Review Triage Log.
+
 ## Review Triage Log
+
+Review 1 (2026-12-08), four layers: blind hunter (BH), edge-case hunter (ECH), verification gap (VG) and acceptance auditor (AA). The diff is `origin/main...19758ee` for `src`, `public` (without fonts), `tests`, `.docs`, `docs` (without screenshots) and README, 5 479 lines; `.logs` was left out. 47 findings: 15 kept, 32 rejected (rows 16–22 group the rejected ones by cause). The findings were shown to the user before any fix, and the user chose the fix for #1, #2 and #4. Tests were written first; each fix is its own commit.
+
+| # | Layer | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|---|
+| 1 | ECH, BH | An Open task past its deadline that Kari gives away today is in neither «Trenger deg nå» nor the week groups until tomorrow | medium | `needsHelper` gave a task given today one day (`3d33fa3`), and `weekGroups` drops `deadline < today`. A test in `status.test.ts` asserted the hidden case. | decision → fixed: a past deadline needs a helper at once (user), `4c591dd` |
+| 2 | ECH | After «Tilbake», «Nytt arrangement» comes back from the back/forward cache with the same token, so a second event sent within 10 minutes joins the first | medium | `submit-once.js` re-enabled the button on `pageshow` but kept the hidden `createToken`; `createOnce` returns the first result for the same key. | decision → fixed: a new token in the browser on `pageshow` (user), `dfd335a` |
+| 3 | AA, BH | Planning docs disagree with the code: `sprint-status.yaml` (date and «Steg 1–3»), the traceability intro and no AC 8 row, the old deadlines in `epic-5-context.md`, «AD-18 (to add)» in Design Notes, and `public/` in the README tree | low | Each checked in the file. | patch → fixed |
+| 4 | BH | «Lagre» and «Slett oppgaven» in the edit box still jump to the top; `5a7a0ea` fixed only the other two buttons | medium | `events.ts`: both routes redirected to `paths.event`. | decision → fixed: all four buttons send `fra=oppgaver` (user), `7ca966a` |
+| 5 | VG | No test has two replies on a task in «Trenger deg nå», so a reversed order in `recentReplies` would ship green | medium | `eventView.test.ts` inserted one message per task. | patch → test added, `47da023` |
+| 6 | BH | This Review Triage Log was empty | low | The PR must show which faults were found in AI-generated code (DoD 8). | patch → this table and `docs/ki-logg.md` |
+| 7 | BH | Fields with an error have no `aria-invalid="true"` | low | `errorAttrs` in `event.ejs` set only `aria-describedby` and `autofocus`. | patch → `46d7daf` |
+| 8 | BH | The 2026-12-04 rows in `ki-logg.md` say «Brukeren …», the earlier ones «Jeg …» | low | The rows read as written by the AI. | patch → rewritten in first person |
+| 9 | VG | The `copy.js` entry in `deferred-work.md` still describes the «Kopiert!» label | low | D6 replaced it with «Lenken er kopiert». | patch → entry updated |
+| 10 | AA | `.form-card` and `.helper-page` have literal `max-width` (560px, 640px), and the AD-18 test does not check `max-width` | low | `styles.css:467` and `:889`. | patch → tokens `form-max` and `helper-max`, `1937fc9` |
+| 11 | VG, AA, BH | The 10-minute expiry of a create token is not tested | low | Deferred on 2026-11-30 because it «needs fake time with supertest», but `createOnce` takes a `Clock`. | patch → `d691f45` |
+| 12 | VG | `copy.js` and `submit-once.js` are tested only as source text | medium | No DOM test environment in the repo. | defer → `deferred-work.md` |
+| 13 | BH | Singular/plural text is written in four places | low | `countText`, `waitingText`, `days`, `numberWord`. | defer → `deferred-work.md` |
+| 14 | BH | «Marker som ferdig» and «Endre» in `.button-quiet` may be small tap targets at 360 px | maybe-false | `min-height: auto; padding: 0`. Not measured. | defer → the user checks it at 360 px |
+| 15 | AA | Boundaries say «no change to `domain/status.ts` rules», but it was changed in `3d33fa3` and `4c591dd` | low | Both changes are in the Spec Change Log; the Boundaries section is frozen. | defer → `deferred-work.md` |
+| 16 | ECH, BH | After a button in the edit box, `#tasks-card` lands on a closed card | false | D8: no parameter keeps a card open after other actions; the flash says what happened. The fix would edit the spec. | reject |
+| 17 | ECH | The edit box preselects the wrong helper when the task's helper is no longer on the event | false | No route removes a helper from an event. | reject |
+| 18 | AA | Login, register and the test inbox keep their old markup | false | Step 2 allows keeping class names where tests pin the markup; the pages are restyled through tokens. | reject |
+| 19 | AA | `STATUS_LABELS` words changed; the helper's thank-you text is not the one in `EXPERIENCE.md` | false | Both explained in the Step 4 notes (status vocabulary; thank-you text moved to Story 3.3). | reject |
+| 20 | BH, ECH | `recentReplies` reads every message of the event on each load | low | Messages per event are few (tens); the fix adds a second query. | reject |
+| 21 | ECH | Rare inputs: unbounded token map within 10 minutes, a submit stopped by the user leaves the button disabled, an emoji first in a name, a `helperId` of spaces gives 404, a stale «Lenken er kopiert» after a later clipboard failure, negative waiting days with a skewed clock | low | Each needs an unusual action or a crafted request, and the fix adds guards. | reject |
+| 22 | BH | `var` mixed with arrow functions in the browser scripts | low | Biome passes; the scripts are classic scripts on purpose. | reject |
 
 ## Design Notes
 
-AD-18 (to add): «Colors, font families, radii and spacing in `public/styles.css` come only from the custom properties in `:root`, which mirror the `DESIGN.md` tokens by name. Views have no `style` attributes. `tests/designTokens.test.ts` enforces it.»
+AD-18 was added to `ARCHITECTURE-SPINE.md` in step 3. The rule there is the one in force: it also covers `--font-*`, `--type-*` and `--radius-*`, names `stylesheet.test.ts` and `fonts.test.ts`, and since the code review on 2026-12-08 includes max widths.
 
 ## Verification
 

@@ -162,7 +162,8 @@ src/                  applikasjonen
   db/                 databasetilkobling, skjema og migreringer
   templates/          malene for bryllup og utdrikningslag
   views/              EJS-sider
-public/               stilark og copy.js for nettleseren
+public/               stilark og skript for nettleseren (copy.js, submit-once.js)
+  fonts/              skriftene Lora, Source Sans 3 og Dancing Script som WOFF2, med OFL-lisens
 seed/                 testdataene og kommandoene som legger dem inn
 tests/                automatiske tester (Vitest)
 docs/                 dokumentasjon for sensor og brukere av repoet
