@@ -24,7 +24,7 @@ Først en sluttsjekk av `main` mot brief og PRD, uten endringer. Spørsmålene v
 ### Åpne punkter
 Ingen nye. Refleksjonsrapporten og den manglende automatiske Docker-testen står allerede i `issues.md`.
 
-## 2026-12-09 kl. 14:55 — FDHimolde
+## 2026-12-09 kl. 14:52 — FDHimolde
 
 ### Oppgave
 Kjøre sluttsjekken på nytt mot `main` etter PR #15, uten endringer. Deretter ba brukeren om at de tre nye avvikene rettes med egen branch, PR og merge. Kostnadsplanen skulle bare få en datert merknad øverst, ikke skrives om. Sesjonsloggen skulle også pushes.
