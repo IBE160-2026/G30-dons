@@ -1,6 +1,6 @@
 # Sporbarhet
 
-Dokumentet har to deler: først kobles hver story i Epic 1, 2 og 3 til akseptansekriteriene, koden og testene, deretter kobles hvert krav (FR/NFR) til testene. Alle automatiske tester kjøres med `npm test`. Det som ikke kan testes automatisk uten nettleser eller Docker, er merket **manuell**, med fremgangsmåte.
+Dokumentet har to deler: først kobles hver story i Epic 1, 2, 3 og 5 til akseptansekriteriene, koden og testene, deretter kobles hvert krav (FR/NFR) til testene. Alle automatiske tester kjøres med `npm test`. Det som ikke kan testes automatisk uten nettleser eller Docker, er merket **manuell**, med fremgangsmåte.
 
 ## Story → akseptansekriterier → kode → tester (Epic 1)
 
@@ -39,7 +39,7 @@ Akseptansekriteriene er forkortet fra `.docs/planning-artifacts/epics.md`. Kodef
 | 1.4 | Endret tittel eller frist på en Accepted oppgave beholder statusen og setter `changed_since_answer`; hjelpersiden viser «Endret etter at du svarte» til neste svar (FR7, AD-13) | `services/tasks.ts`, `domain/taskRules.ts`, `views/helper.ejs` | `helperPage.test.ts`, `taskRules.test.ts` | ✅ |
 | 1.5 | `domain/status.ts` utleder Urgent, Needs a helper, On track og tidligere arrangementer etter AD-3/FR21; all datoregning via `domain/dates.ts` med grensetester (dag 6/7, 3/4 dager igjen, i dag/i går) (AD-4) | `domain/status.ts`, `domain/dates.ts` | `status.test.ts`, `dates.test.ts` | ✅ |
 | 1.5 | Første side viser én oppsummering per arrangement: **I rute**, eller antall som haster og trenger hjelper (FR19) | `services/summaries.ts`, `routes/organizer/overview.ts`, `routes/organizer/summaryText.ts`, `views/overview.ejs` | `summaries.test.ts`, `seed.test.ts` | ✅ |
-| 1.5 | Arrangementsvisningen viser infoboks, Done («N av M ferdig»), To do, Timeline og Messages (FR20) | `services/summaries.ts`, `routes/organizer/events.ts`, `routes/organizer/summaryText.ts`, `views/event.ejs` | `summaries.test.ts`, `seed.test.ts` | ✅ |
+| 1.5 | Arrangementsvisningen viser infoboks, Done («N av M ferdig»), To do, Timeline og Messages (FR20). Oppsettet ble erstattet av «Trenger deg nå», Fremdrift og Meldinger i Story 5.1 (se AC 4 under Epic 5) | `services/summaries.ts`, `routes/organizer/events.ts`, `routes/organizer/summaryText.ts`, `views/event.ejs` | `summaries.test.ts`, `seed.test.ts` | ✅ |
 | 1.5 | Meldingspanelet (`?panel=messages`) lister svarene, og bare radene som vises, får `seen_at = now` (AD-15) | `services/messages.ts`, `routes/organizer/events.ts`, `views/event.ejs` | `summaries.test.ts` | ✅ |
 | 1.5 | Etter at en hjelper har svart, viser en ny lasting den nye tilstanden, uten sanntids-push (FR22) | `services/summaries.ts` | `summaries.test.ts` | ✅ |
 | 1.6 | `npm run seed` med `TEST_MODE=true` og `file:`-database nullstiller fila og bygger testdata via tjenestene: testarrangør, Bryllup og Utdrikningslag med felles hjelpere, oppgaver i alle statuser; Utdrikningslaget er I rute og Bryllupet har oppgaver som haster; faste token (FR25, AD-11) | Ingen i `src/`: `seed/seed.ts`, `seed/fixture.ts`, `seed/run.ts`, `seed/command.ts` (bruker `services/*`) | `seed.test.ts` | ✅ |
@@ -52,7 +52,7 @@ Akseptansekriteriene er forkortet fra `.docs/planning-artifacts/epics.md`. Kodef
 
 ## Story → akseptansekriterier → kode → tester (Epic 2)
 
-Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-2-1-ai-plan-draft-with-mock-and-fallback.md`. I Story 2.1 finnes ingen ekte AI-leverandør (den kommer i Story 2.2), så appen bruker alltid mock-planen. AI- og fallback-veien testes med en falsk leverandør, uten nett.
+Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-2-1-ai-plan-draft-with-mock-and-fallback.md`. Appen har ingen ekte AI-leverandør (Story 2.2 er kuttet for leveringen, se PRD §8), så den bruker alltid mock-planen. AI- og fallback-veien testes med en falsk leverandør, uten nett.
 
 | Story | Akseptansekriterium | Kode | Tester | Dekning |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-2-1-ai-plan-dra
 
 ## Story → akseptansekriterier → kode → tester (Epic 3)
 
-Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-3-1-reminders-and-the-test-inbox.md` og `spec-3-3-ola-changes-his-answer.md`. Tidsregelen testes med simulert tid: ja-et gis ved den faste testklokka, og sjekken kjøres ved bestemte senere tidspunkter. Gmail og cron-ruten med `CRON_SECRET` hører til Story 3.2.
+Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-3-1-reminders-and-the-test-inbox.md` og `spec-3-3-ola-changes-his-answer.md`. Tidsregelen testes med simulert tid: ja-et gis ved den faste testklokka, og sjekken kjøres ved bestemte senere tidspunkter. Gmail og cron-ruten med `CRON_SECRET` hører til Story 3.2, som er kuttet.
 
 | Story | Akseptansekriterium | Kode | Tester | Dekning |
 |---|---|---|---|---|
@@ -122,20 +122,20 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-2 | Hver arrangør ser bare sine egne data | `tests/events.test.ts`, `tests/helpers.test.ts`, `tests/helperPage.test.ts`, `tests/summaries.test.ts` | Andres id-er gir 404 og endrer ingenting. |
 | FR-3 | Opprette arrangement fra mal | `tests/events.test.ts`, `tests/plan.test.ts` | Dato i fortiden avvises. |
 | FR-4 | Flere arrangementer samtidig, én fane hver | `tests/events.test.ts` | |
-| FR-5 | Plan med frister (AI-utkast, mock eller mal) | `tests/plan.test.ts`, `tests/draftPlan.test.ts`, `tests/events.test.ts` | Hver plan går gjennom `domain/plan.ts`; frister før i dag settes til i dag. AI-veien testes med en falsk leverandør; den ekte leverandøren kommer i Story 2.2. |
+| FR-5 | Plan med frister (AI-utkast, mock eller mal) | `tests/plan.test.ts`, `tests/draftPlan.test.ts`, `tests/events.test.ts` | Hver plan går gjennom `domain/plan.ts`; frister før i dag settes til i dag. AI-veien testes med en falsk leverandør; den ekte leverandøren (Story 2.2) er kuttet, se under. |
 | FR-6 | Malens standardplan som fallback | `tests/plan.test.ts`, `tests/draftPlan.test.ts`, `tests/events.test.ts` | Malene valideres ved oppstart. Feil, tidsavbrudd, ugyldig plan og tvunget feil gir malens plan med varsel. |
 | FR-7 | Redigere planen | `tests/events.test.ts`, `tests/helperPage.test.ts` | Legge til, endre, slette; endring av akseptert oppgave merkes (AD-13). |
 | FR-8 | Legge til hjelpere på e-post | `tests/helpers.test.ts` | Maks fem; samme e-post gir samme hjelper og lenke. |
 | FR-9 | Tildele oppgave | `tests/helpers.test.ts`, `tests/taskRules.test.ts` | |
-| FR-10 | Kopiere hjelperlenken | `tests/helpers.test.ts` + **manuell** | Testen sjekker knappen, `copy.js` og den skrivebeskyttede lenken. **Manuell:** klikk «Kopier lenke» i en nettleser, lim inn, og sjekk at hele lenken kom med. **Testet manuelt 2026-10-28** etter endringen av `copy.js` i `261b8d6`: lenken kopieres riktig. E-post kommer i Epic 3. |
+| FR-10 | Kopiere hjelperlenken | `tests/helpers.test.ts` + **manuell** | Testen sjekker knappen, `copy.js` og den skrivebeskyttede lenken. **Manuell:** klikk «Kopier lenke» i en nettleser, lim inn, og sjekk at hele lenken kom med. **Testet manuelt 2026-10-28** etter endringen av `copy.js` i `261b8d6`: lenken kopieres riktig. E-post med lenken (Story 4.1) er kuttet, se under. |
 | FR-11 | Tildele på nytt | `tests/helpers.test.ts`, `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Den gamle hjelperens side viser ikke lenger oppgaven. |
 | FR-12 | Tilgang med lenke | `tests/helperPage.test.ts`, `tests/helpers.test.ts`, `tests/seed.test.ts` | GET endrer aldri data, heller ikke påminnelsesvisningen; ugyldige lenker viser ingenting; 24 tilfeldige byte. |
 | FR-13 | Svare ja eller nei | `tests/helperPage.test.ts`, `tests/taskRules.test.ts`, `tests/summaries.test.ts` | Svaret vises som nytt svar i arrangementet. |
 | FR-14 | Endre svar | `tests/taskRules.test.ts`, `tests/helperPage.test.ts`, `tests/reminders.test.ts` + **manuell** | Ja til nei og nei til ja; et nytt ja gir en ny påminnelse, og Kari ser svaret som «Ny». Takketeksten navngir arrangøren og oppgaven. Boksen «Ombestemt deg?» er **testet manuelt 2026-12-08** ved 360 px og med tastatur. |
 | FR-15 | Ferdig eller Kan ikke gjøres | `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | Også fra påminnelseslenken. |
-| FR-17 | Når påminnelsen sendes | `tests/reminderDue.test.ts`, `tests/reminders.test.ts`, `tests/seedReminders.test.ts` | 14 dager etter ja eller 3 dager før fristen; høyst én per ja; sen sjekk tar igjen det den gikk glipp av. Simulert tid. |
-| FR-18 | Innholdet i påminnelsen | `tests/mailTexts.test.ts`, `tests/reminders.test.ts`, `tests/helperPage.test.ts` | Fast tekst, én oppgave per e-post, og påminnelseslenken viser bare aksepterte oppgaver. |
 | FR-16 | Arrangøren markerer ferdig | `tests/helperPage.test.ts`, `tests/taskRules.test.ts` | |
+| FR-17 | Når påminnelsen sendes | `tests/reminderDue.test.ts`, `tests/reminders.test.ts`, `tests/seedReminders.test.ts` | 14 dager etter ja eller 3 dager før fristen; høyst én per ja; sen sjekk tar igjen det den gikk glipp av. Simulert tid. Sjekken kjøres med **Send påminnelser nå**; den daglige sjekken er kuttet, se under. |
+| FR-18 | Innholdet i påminnelsen | `tests/mailTexts.test.ts`, `tests/reminders.test.ts`, `tests/helperPage.test.ts` | Fast tekst, én oppgave per e-post, og påminnelseslenken viser bare aksepterte oppgaver. |
 | FR-19 | Oversikt over alle arrangementer | `tests/summaries.test.ts`, `tests/seed.test.ts` | Med testdata: Utdrikningslaget «I rute», Bryllupet «haster». |
 | FR-20 | Oppsummeringer i arrangementet | `tests/summaries.test.ts`, `tests/seed.test.ts` | Med testdata gir hver oppsummering tallene i `docs/fixtures.md`. |
 | FR-21 | Statusregler | `tests/status.test.ts`, `tests/dates.test.ts` | Oslo-dato, 7-dagers- og 3-dagersreglene, tidligere arrangementer. |
@@ -143,7 +143,7 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | FR-23 | Kjøre uten nøkler (mock-AI, ingen e-post) | `tests/draftPlan.test.ts`, `tests/events.test.ts`, `tests/reminders.test.ts` | Uten leverandør brukes mock-planen med testplan-varselet. I testmodus havner all e-post i testinnboksen. |
 | FR-24 | Testinnboks | `tests/testInbox.test.ts`, `tests/reminders.test.ts` | Bare egne e-poster, nyeste først; krever innlogging; finnes ikke med testmodus av. |
 | FR-25 | Testdata | `tests/seed.test.ts`, `tests/seedReminders.test.ts` | Tall som `EXPECTED_COUNTS`, to ulike seed-dager, gyldige rader, ny seed gir samme lenker, avvisning uten testmodus eller med `libsql://`. 12 påminnelser rett etter seed. |
-| FR-26 | Send påminnelser nå | `tests/testInbox.test.ts` | De andre testkontrollene kommer i Story 4.2. |
+| FR-26 | Send påminnelser nå | `tests/testInbox.test.ts` | De andre testkontrollene (Story 4.2) er kuttet, se under. |
 | FR-27 | Automatiske tester | alle `tests/*.test.ts`, særlig `tests/config.test.ts` og `tests/seed.test.ts` | Hjelpemodulen `tests/helpers.ts` gir hver test egen database, eksplisitt testmiljø og fast dato (1. november 2026). Ingen nett eller nøkler. |
 | FR-28 | Oppsett og dokumentasjon | `tests/config.test.ts`, `tests/seed.test.ts` + **manuell** | Testene sjekker standardinnstillingene og at `docs/fixtures.md` har de riktige tallene. **Manuell:** les `README.md` og `.env.example`. |
 | FR-33 | Levering med Docker | **manuell** | `docker build -t masterplan .` og `docker run --rm --env-file .env.example -p 3000:3000 masterplan`, deretter `/health`, testinnlogging og oversikten. `npm test` bruker ikke Docker. Resultatet av den manuelle kjøringen står under «Implementation Notes» i `.docs/implementation-artifacts/spec-1-6-seed-data-docker-and-examiner-guide.md`. Testinnboksen i containeren (Story 3.1, AC 8) er **testet manuelt 2026-11-10**: 12 påminnelser, ingen avvik. **Testet på nytt 2026-12-08** med `main` på `da7e960` (etter story 5.1 og 3.3): steg 1–5 i «Kjør med Docker» er ok. Bygget går uten feil, loggen viser testmodus og seed, og `/health` svarer `ok`. Oversikten viser tallene i README, og innboksen får 12 påminnelser. Stilarket, de fire skriftene, `copy.js` og `submit-once.js` gir 200. I nettleseren viser konsollen ingen feil, og «Kopier lenke» kopierer hele lenken, som åpner riktig side. Ingen avvik. |
@@ -152,6 +152,8 @@ Kriteriene er forkortet fra `.docs/implementation-artifacts/spec-5-1-build-the-p
 | NFR-3 | Personvern mot AI-tjenesten | `tests/draftPlan.test.ts`, `tests/events.test.ts` | Leverandøren får bare `templateKey`, `eventDate` og en beskrivelse uten arrangementsnavn og hjelperdata; skjemaet opplyser om det. |
 | NFR-6 | Tidsgrense for AI-utkastet | `tests/draftPlan.test.ts` | 30 s med falske timere; forespørselen avbrytes og malens plan brukes. |
 | NFR-7 | Respektfulle påminnelser | `tests/mailTexts.test.ts` | Fast tekst uten utropstegn eller humor. |
+| NFR-9 | Norsk brukergrensesnitt og e-post | `tests/auth.test.ts`, `tests/helperPage.test.ts`, `tests/mailTexts.test.ts`, `tests/eventView.test.ts` + **manuell** | Testene sjekker de norske tekstene på sidene, feilmeldingene og hele påminnelsesteksten. Sidene har `lang="nb"`. **Manuell:** gå gjennom sidene etter «Ting å prøve» i `README.md`. |
+| NFR-5 | Enkelhet | – (ikke testbart) | Én webapp med én SQLite-database; påminnelsene kjøres med én funksjon, `reminders.run`. Se arkitekturen. |
 
 ### Kuttet for leveringen (2026-12-08)
 
@@ -160,6 +162,6 @@ Begrunnelsen står i PRD §8 → Cuts for the delivery.
 | Krav | Story | Merknad |
 |---|---|---|
 | FR-5 (ekte AI-utkast fra Anthropic), NFR-4 (kostnadstak) | Story 2.2 | AI-kjeden med mock, validering og fallback er bygget og testet (Story 2.1, se FR-5 og FR-6 over). |
-| Publisering og ekte e-post gjennom Gmail, den daglige sjekken med cron og `CRON_SECRET` (NFR-8) | Story 1.7, 3.2 | Påminnelsene er bygget og testet i testmodus (Story 3.1). |
+| Publisering og ekte e-post gjennom Gmail, den daglige sjekken i FR-17 med cron og `CRON_SECRET` (NFR-8) | Story 1.7, 3.2 | Påminnelsene er bygget og testet i testmodus (Story 3.1). |
 | FR-10 (e-post med hjelperlenken), FR-26 (de andre testkontrollene), FR-30, FR-31, FR-29, FR-32 | Epic 4 | Should; kuttlista er brukt fullt ut. |
 | Vennetesten (produktmålene SM-1 til SM-5) | – | Ikke gjennomført. |
