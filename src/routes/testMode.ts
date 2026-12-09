@@ -42,7 +42,8 @@ export function testModeRoutes(db: Db, clock: Clock, config: Config): Router {
     res.render('test-inbox', { emails: emails.map(inboxCard) });
   });
 
-  // D3: runs the whole check, the same as the cron route in Story 3.2 will.
+  // D3: runs the whole check for every organizer. The daily cron route (Story 3.2) is cut, so this
+  // button is the only way to start it.
   router.post(paths.runReminders(), requireLogin(db), async (req, res) => {
     const organizerId = organizerOf(res).id;
     const sent = await run({ db, config, send }, clock.now(), clock.today());
