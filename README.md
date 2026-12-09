@@ -132,14 +132,13 @@ Tallene under stemmer på dagen testdataene lages, og før du har endret noe. En
 
 Disse delene er kuttet for leveringen 2026-12-08. Begrunnelsen står i [PRD §8 → Cuts for the delivery](.docs/planning-artifacts/prds/prd-MasterPlan-2026-10-19/prd.md).
 
-- **Ingen ekte AI (Story 2.2 er kuttet).** Ekte AI koster penger, og sensor kjører appen i testmodus uten nøkkel. AI-kjeden er bygget og testet (Story 2.1): forespørselen uten hjelperdata, testplanen fra malen når ingen nøkkel er satt, validering av hver plan, malens plan som reserve og grensen på 30 sekunder. Appen sier fra etter at arrangementet er opprettet. En ekte leverandør kan kobles på senere gjennom `PlanProvider` i `src/ai/index.ts`, med én ny fil. Kostnadstaket (NFR-4) hører til Story 2.2 og er kuttet med den.
+- **Ingen ekte AI (Story 2.2 er kuttet).** Ekte AI koster penger, og sensor kjører appen i testmodus uten nøkkel. AI-kjeden er bygget og testet (Story 2.1): forespørselen uten hjelperdata, testplanen fra malen når ingen nøkkel er satt, validering av hver plan, malens plan som reserve og grensen på 30 sekunder. Appen sier fra etter at arrangementet er opprettet. Testplanen er malens faste plan, så den bruker ikke det du skriver i beskrivelsen av arrangementet. En ekte leverandør kan kobles på senere gjennom `PlanProvider` i `src/ai/index.ts`, med én ny fil. Kostnadstaket (NFR-4) hører til Story 2.2 og er kuttet med den.
 - **Ingen publisering og ingen ekte e-post (Story 1.7 og 3.2 er kuttet).** Leveransen er koden og `Dockerfile`. I testmodus havner påminnelsene i testinnboksen. Med `TEST_MODE=false` og `MAIL_TRANSPORT=disabled` sendes ingen påminnelser, og de blir heller ikke registrert som sendt. Gmail og den automatiske daglige sjekken (`POST /internal/reminders/run` med `CRON_SECRET`) er ikke bygget.
 - **Vennetesten er ikke gjennomført.** Den krever en publisert app eller ekte hjelpere på samme nett. Produktmålene i briefen er derfor ikke målt.
 - Påminnelsene sjekkes bare når noen klikker **Send påminnelser nå**. En sjekk sender alle påminnelser som har forfalt, også for frister som har gått ut, så den første sjekken etter en lang pause kan sende mange på én gang (se `.docs/implementation-artifacts/deferred-work.md`).
 - **Epic 4 er kuttet:** hjelperlenker deles bare ved å kopiere dem (e-post med lenken, Story 4.1). Det finnes ingen knapp for «Simuler AI-feil» eller andre testkontroller enn **Send påminnelser nå** (Story 4.2). Hjelpere kan ikke rettes eller fjernes (Story 4.3). Arrangøren kan ikke angre eller åpne en ferdig oppgave på nytt (Story 4.4). Arrangementer kan ikke endres eller slettes (Story 4.5).
 - Sidene oppdateres ikke av seg selv. Last siden på nytt for å se nye svar.
 - Ingen CSRF-tokens eller begrensning på innloggingsforsøk (lav risiko i et kursprosjekt med `sameSite: 'lax'`-informasjonskapsler).
-- Appen er ikke publisert på nett ennå (Story 1.7, valgfri).
 
 ## Tester
 
@@ -160,6 +159,7 @@ src/                  applikasjonen
   services/           brukstilfeller; det eneste laget som skriver til databasen
   domain/             rene regler: oppgavestatus, statusregler, datoer og feilmeldinger
   ai/                 draftPlan: AI-utkast til plan, mock-plan og fallback til malens plan
+  mail/               e-posttekstene, sending og testinnboksen (outbox)
   db/                 databasetilkobling, skjema og migreringer
   templates/          malene for bryllup og utdrikningslag
   views/              EJS-sider
