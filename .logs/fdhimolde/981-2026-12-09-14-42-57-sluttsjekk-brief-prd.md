@@ -23,3 +23,20 @@ Først en sluttsjekk av `main` mot brief og PRD, uten endringer. Spørsmålene v
 
 ### Åpne punkter
 Ingen nye. Refleksjonsrapporten og den manglende automatiske Docker-testen står allerede i `issues.md`.
+
+## 2026-12-09 kl. 14:55 — FDHimolde
+
+### Oppgave
+Kjøre sluttsjekken på nytt mot `main` etter PR #15, uten endringer. Deretter ba brukeren om at de tre nye avvikene rettes med egen branch, PR og merge. Kostnadsplanen skulle bare få en datert merknad øverst, ikke skrives om. Sesjonsloggen skulle også pushes.
+
+### Plan
+- Kjøre test, typecheck og lint, sjekke at avvik 1–9 er rettet, og søke etter referanser til kuttede stories i `src/`, `seed/`, `tests/` og `docs/`.
+- Rette avvikene på `docs/sluttsjekk-avvik-2`, føre dem i ki-loggen, kjøre sjekkene, lage PR og merge.
+
+### Resultat
+- Den andre sjekken: avvik 1–9 var rettet. Tre nye avvik ble funnet: kommentarene i `src/mail/index.ts` og `src/routes/organizer/events.ts` sa at kuttede stories (3.2, 2.2 og 4.2) kommer, og `docs/cost-and-mock-plan.md` sa ikke at tjenestene er kuttet.
+- Rettet i PR #16, slått inn 2026-12-09 (merge `c7f328f`): `dfdbddf` (kommentarene), `eaf663d` (merknaden i kostnadsplanen, som også forklarer at `ANTHROPIC_API_KEY` mangler i `.env.example`) og en ny rad i ki-loggen.
+- 457 av 457 tester, typecheck og lint er grønne.
+
+### Åpne punkter
+Ingen nye.
