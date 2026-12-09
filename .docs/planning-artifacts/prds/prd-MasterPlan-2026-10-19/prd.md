@@ -2,7 +2,7 @@
 title: "PRD: MasterPlan"
 status: final
 created: 2026-10-19
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # PRD: MasterPlan
@@ -38,7 +38,7 @@ Kari is the maid of honor and plans both the wedding and the bachelorette party.
 3. The AI makes a plan draft for each event. If the AI fails or returns an invalid plan, the template's default plan is used, and Kari is told.
 4. She adds, changes or deletes tasks.
 5. She adds up to five helpers per event by email and assigns each task to one helper.
-6. She sends each helper's link by email from MasterPlan, or copies it into a chat.
+6. She sends each helper's link by email from MasterPlan, or copies it into a chat. (In the delivered version she copies the link: sending it by email, FR-10 email part, is cut with Epic 4 on 2026-12-08, see §8.)
 7. **Outcome:** both events are planned, and every task has been sent to a named helper.
 
 ### UJ-2: Ola answers his tasks and reports back
@@ -73,8 +73,8 @@ Ola is the best man and helps with both events. Kari sends him his link on Messe
 1. John follows the README's Docker steps: he builds the image and starts it with the defaults from `.env.example`. The app starts on the first try in test mode, with a local database file and the seed data already loaded (FR-33). The Node Quick Start is the alternative without Docker.
 2. He logs in as the test organizer. The first page shows two seeded events with shared helpers: *Bachelorette party: on track · Wedding: urgent, needs attention.* Seeded dates are relative to the seed day, so these statuses always hold.
 3. In each event tab he sees tasks in every status and helpers who work on both events.
-4. He clicks **View as helper** to open the helper page in a new tab. He also opens a seeded helper link in a private window, answers a task, and sees the overview update.
-5. He creates an event. With no AI key, he gets a fixed mock plan and a test-mode notice. He switches on the **simulated AI failure** and sees the template fallback and its notice.
+4. He clicks **View as helper** to open the helper page in a new tab. He also opens a seeded helper link in a private window, answers a task, and sees the overview update. (In the delivered version he opens the seeded helper links from the README: **View as helper** is one of the other FR-26 controls, cut with Epic 4 on 2026-12-08, see §8.)
+5. He creates an event. With no AI key, he gets a fixed mock plan and a test-mode notice. He switches on the **simulated AI failure** and sees the template fallback and its notice. (In the delivered version the **simulated AI failure** switch is cut with the other FR-26 controls on 2026-12-08, see §8. The fallback is covered by the automated tests of FR-6.)
 6. He clicks **Send due reminders now** and reads the reminder in the **test inbox**.
 7. He runs the full automated test suite with one command, with no network, and gets a clear pass/fail summary.
 8. **Outcome:** within a few minutes John has seen the whole core loop work. He can check each FR against its tests in the traceability table.
@@ -243,7 +243,7 @@ For each Accepted task, the system sends a reminder at whichever comes first: 14
 - A task that is Done, Can't be done, Declined, Open or Unassigned gets no reminder.
 - Each yes triggers at most one reminder for that task. Each reminder is its own email, and tasks are never bundled.
 - If a reminder check runs late, it sends every due reminder and never sends the same reminder twice.
-- The system checks for due reminders at least once a day. In test mode, **Send due reminders now** runs the check immediately (FR-26).
+- The system checks for due reminders at least once a day. In test mode, **Send due reminders now** runs the check immediately (FR-26). (The daily check is cut for the delivery on 2026-12-09 with Story 3.2, see §8. **Send due reminders now** runs the same check.)
 
 #### FR-18: Reminder content · Must
 A reminder uses a fixed, respectful and direct text (NFR-7), such as "Reminder to fix the task given by [organizer name]". It names the one task it covers and contains the reminder link.
@@ -364,6 +364,7 @@ The delivery is the source code plus a `Dockerfile`. The examiner can build and 
 **Cuts for the delivery (decided 2026-12-08).** These are left out of the delivered version, with the reason for each:
 - **Real AI plan draft (Story 2.2) and NFR-4.** The owner does not want to spend money on the API. The examiner runs the app in test mode without a key (FR-23), where the mock plan, validation and template fallback are built and tested (Story 2.1). A real provider can be connected later through `PlanProvider` in `src/ai/index.ts`. The $5 cap (NFR-4) only matters with a key, so it is cut with the story.
 - **Deployment (Story 1.7, NFR-8) and real email through Gmail (Story 3.2).** Hosting is not a course requirement; the delivery is the code and the Dockerfile (FR-33). Real email is only needed on a deployed app, so it goes with the deployment, as planned on 2026-11-07. In test mode every email lands in the test inbox.
+- **The daily reminder check in FR-17 (added 2026-12-09).** The automatic daily run (the cron route `POST /internal/reminders/run` with `CRON_SECRET`) belongs to Story 3.2: it is only needed when the app is deployed and sends real email, so it is cut with it. In test mode, **Send due reminders now** (FR-26) runs the same check (`reminders.run`), so the timing rules, catch-up and no-duplicate rules of FR-17 are built and tested.
 - **All of Epic 4 (Should): FR-10 email, the other FR-26 controls, FR-30, FR-31, FR-29, FR-32.** The time went to the UX design (Story 5.1) and to FR-14 (Story 3.3), which the cut list kept to the last. The cut list is applied in full.
 - **The friends test (§9, SM-1 to SM-5).** It needs a deployed app or real helpers on a shared network, and no time was left for it. It is reported as not run in the reflection report.
 
