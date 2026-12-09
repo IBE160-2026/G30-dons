@@ -12,7 +12,8 @@ import { absoluteUrl, paths } from '../routes/paths.ts';
 // released if sending fails, so each yes gets at most one reminder and a failed send is retried on
 // the next run. A crash between the claim and the send loses that one reminder: the architecture
 // accepts at-most-once here, because an email cannot share a database transaction. The test-mode
-// button calls run now; Story 3.2 adds the cron route that calls the same function.
+// button calls run; the daily cron route that would call the same function belonged to Story 3.2,
+// which is cut (PRD §8).
 
 export interface ReminderDeps {
   db: Db;

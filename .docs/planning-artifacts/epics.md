@@ -37,7 +37,7 @@ FR13 (Must): On an Open task, the helper answers yes or no with an optional mess
 FR14 (Should): The helper can change Accepted to Declined and back. A New reply is created, and a new yes restarts the 14-day clock.
 FR15 (Must): On an Accepted task, the helper reports Done or Can't be done, with an optional message, from the helper page or the reminder link.
 FR16 (Must): The organizer can mark any task Done.
-FR17 (Must, moved from Should by the user on 2026-10-24, brief must-work item 6): A reminder is sent at whichever comes first: 14 days after the latest yes, or 3 days before the deadline. No reminder if the yes came after the 3-day point. At most one per yes, one email per task. Late runs catch up without duplicates. The check runs at least daily.
+FR17 (Must, moved from Should by the user on 2026-10-24, brief must-work item 6): A reminder is sent at whichever comes first: 14 days after the latest yes, or 3 days before the deadline. No reminder if the yes came after the 3-day point. At most one per yes, one email per task. Late runs catch up without duplicates. The check runs at least daily. (The daily check is cut for the delivery on 2026-12-09 with Story 3.2; **Send påminnelser nå** runs the same check in test mode. See PRD §8.)
 FR18 (Must, moved from Should by the user on 2026-10-24): The reminder has a fixed respectful text and names one task, with a reminder link that shows only Accepted tasks. The sender is "MasterPlan på vegne av ‹organizer›", with Reply-To set to the organizer.
 FR19 (Must, moved from Should by the user on 2026-10-24): The overview shows one summary per event: On track, or the counts of Urgent tasks and tasks in Needs a helper.
 FR20 (Must): The event view shows the name, date, days to the event, place and guest count, with the other fields one click away, plus three summaries: Needs you now (Needs a helper, then Urgent, each with its action; hidden when empty), Progress ("N of M done", the count per status, and the tasks due this week and next week, Monday to Sunday) and Messages (New replies and a preview of the newest; the full list on request). Changed with the PRD on 2026-11-10 (UX design, Story 5.1): the week groups replace "next deadline".
@@ -165,6 +165,8 @@ These are conveniences built in cut-list order: sending links by email, the othe
 ## Epic 1: Kari plans with templates and Ola answers by link (first deployable version)
 
 Kari logs in, creates events from templates, using each template's plan as the plan, edits the tasks, adds helpers, assigns tasks and copies each helper's link into a chat. Ola answers on his phone. Kari's overview and event view show what is done, Urgent and in Needs a helper. The epic ends deployed for the friends test, and the examiner can run it locally from the first story on.
+
+*Cut for the delivery (2026-12-08): the deployment (Story 1.7) and the friends test. The epic ends with Story 1.6, which the examiner runs with Docker. See PRD §8.*
 
 ### Story 1.1: Project setup and organizer login
 
