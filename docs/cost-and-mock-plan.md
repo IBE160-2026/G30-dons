@@ -5,6 +5,8 @@ created: 2026-10-24
 
 # Cost and mock plan
 
+*Cut for the delivery (note added 2026-12-09): none of the services below is used in the delivered version. The Anthropic API and its $5 cap (Story 2.2, NFR-4), Gmail (Story 3.2), and Render, Turso and cron-job.org (Story 1.7, NFR-8) are cut, so the app runs only in test mode with the mock plan and the test inbox. `ANTHROPIC_API_KEY` is therefore not in `.env.example`. The reasons are in the [PRD, §8 → Cuts for the delivery](../.docs/planning-artifacts/prds/prd-MasterPlan-2026-10-19/prd.md). The plan below is kept as written on 2026-10-24.*
+
 This plan meets FR-28 and the teacher's request for a cost and mock plan covering the language model and email. Prices were checked on 2026-10-24.
 
 Hosting (Render, Turso, cron-job.org) is optional and the first thing cut: the course delivery is the source code plus the Docker image, run in test mode (FR-33), and deployment is Story 1.7.

@@ -5,7 +5,8 @@ import { type MailKind, organizers } from '../db/schema.ts';
 import { insertOutbox } from './outbox.ts';
 
 // AD-9: the only way to send email. In test mode the email goes to the test inbox and never
-// leaves the machine. With test mode off, MAIL_TRANSPORT decides; Story 3.2 adds Gmail.
+// leaves the machine. With test mode off, MAIL_TRANSPORT decides; only `disabled` exists, because
+// Gmail (Story 3.2) is cut for the delivery (PRD §8).
 
 export interface MailMessage {
   organizerId: number;

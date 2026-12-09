@@ -336,7 +336,8 @@ export function eventRoutes(db: Db, clock: Clock, templates: Templates, config: 
     if (!parsed.success) return rerender(fieldErrors(parsed.error));
     const organizerId = organizerOf(res).id;
     try {
-      // No AI provider until Story 2.2, and the Simulate AI failure toggle comes with Story 4.2.
+      // No AI provider (Story 2.2) and no Simulate AI failure toggle (Story 4.2): both are cut for
+      // the delivery (PRD §8), so the mock plan is used and forceFailure stays false.
       const { eventId, notice } = await createEventOnce(organizerId, token, () =>
         createEvent(db, clock, templates, organizerId, parsed.data, { testMode: config.testMode, forceFailure: false }),
       );
