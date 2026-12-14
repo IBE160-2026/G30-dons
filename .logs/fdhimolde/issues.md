@@ -59,3 +59,5 @@
 - [x] 2026-12-08 [spec-story-3-3](984-2026-12-08-13-53-48-spec-story-3-3.md) — Manuell sjekk av «Ombestemt deg? Endre svaret» ved 360 px og med tastatur, ført i `docs/traceability.md` (løst 2026-12-08: ok, ført i `a83b486`)
 - [x] 2026-12-08 [kutt-for-levering](983-2026-12-08-15-10-00-kutt-for-levering.md) — Test Docker på nytt etter 5.1 og 3.3 (steg 1–5 i «Kjør med Docker»), og før resultatet med dato i `docs/traceability.md` (løst 2026-12-08: alt ok, ført i `8ad0bc8`)
 - [ ] 2026-12-08 [kutt-for-levering](983-2026-12-08-15-10-00-kutt-for-levering.md) — Refleksjonsrapporten, frist 15. desember
+- [ ] 2026-12-14 [faktaliste-refleksjonsrapport](979-2026-12-14-22-16-25-faktaliste-refleksjonsrapport.md) — Tilbakemeldingen på PRD fra 2026-11-12 har ingen synlig oppfølging i repoet; FR-1 har fortsatt den gamle teksten «Kari has invited you…»
+- [ ] 2026-12-14 [faktaliste-refleksjonsrapport](979-2026-12-14-22-16-25-faktaliste-refleksjonsrapport.md) — De ordrette promptene ligger bare lokalt, ikke i repoet; avgjør om de skal leveres eller legges ved
